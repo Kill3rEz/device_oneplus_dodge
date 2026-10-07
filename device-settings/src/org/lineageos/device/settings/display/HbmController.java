@@ -58,9 +58,10 @@ public class HbmController {
     }
 
     /**
-     * Reconcile our persisted state with the actual node. Call on screen-on: if
-     * the node disagrees with the stored preference, adopt the node value.
-     * Returns the live state.
+     * Reconcile our persisted state with the actual node, which is
+     * authoritative: hbm_max boots off, so after a reboot our preference/tile
+     * may be a stale ON. Call at boot and on screen-on: if the node disagrees
+     * with the stored preference, adopt the node value. Returns the live state.
      */
     public synchronized boolean syncState() {
         if (mSharedPrefs.getBoolean(KEY_PENDING_EXIT, false)) {
