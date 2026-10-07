@@ -83,22 +83,6 @@ fun BypassChargingScreen(contentPadding: PaddingValues) {
                     },
                 )
             }
-            item {
-                CustomSeekBar(
-                    title = stringResource(R.string.bypass_charging_target_title),
-                    value = target,
-                    onValueChange = { value ->
-                        if (value in controller.targetMin..controller.targetMax) {
-                            controller.bypassChargingTarget = value
-                            target = value
-                        }
-                    },
-                    min = controller.targetMin,
-                    max = controller.targetMax,
-                    defaultValue = controller.targetDefault,
-                    formatValue = { "$it%" },
-                )
-            }
         }
 
         PreferenceGroup(title = stringResource(R.string.bypass_charging_app_picker_title)) {
