@@ -94,6 +94,10 @@ $(call soong_config_set_bool,OPLUS_SENSORS,ENABLE_FUSIONLIGHT,true)
 PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH)
 
+# SuperVOOC charging ring
+PRODUCT_PACKAGES += \
+    libnativeChargingRing
+
 # Telephony
 PRODUCT_PACKAGES += \
     OplusEsimSwitcher \
