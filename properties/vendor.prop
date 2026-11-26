@@ -22,6 +22,7 @@ ro.vendor.vibrator.lra_freq_hz=130
 # self-refresh drops show up here (20Hz floor, 1Hz idle) while the SF mode
 # stays put.
 ro.surface_flinger.panel_refresh_rate_node=/sys/kernel/oplus_display/test_te
+debug.hwui.clip_layer_damage=true
 
 # USB
 vendor.usb.product_string=OnePlus 13
