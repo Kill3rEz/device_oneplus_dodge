@@ -4,6 +4,6 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <!-- Unofficial dodge builds: OTA feed on the penguinos-dodge SourceForge project web -->
-    <string name="updater_server_url" translatable="false">https://penguinos-dodge.sourceforge.io/ota/{device}.json</string>
+    <!-- Unofficial dodge builds: OTA feed in Kill3rEz/penguinos-dodge-ota, packages on SourceForge -->
+    <string name="updater_server_url" translatable="false">https://raw.githubusercontent.com/Kill3rEz/penguinos-dodge-ota/main/{device}.json</string>
 </resources>
