@@ -3,6 +3,7 @@
 # denied and the TFRSN bypass never applied.
 set_prop(opluscamera_app, vendor_camera_tfrsn_prop)
 
+typeattribute opluscamera_app vendor_oplus_camera;
 app_domain(opluscamera_app)
 net_domain(opluscamera_app)
 
