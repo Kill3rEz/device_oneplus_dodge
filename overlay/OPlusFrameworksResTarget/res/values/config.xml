@@ -416,4 +416,9 @@
          black in software (to avoid aliasing or emulate a cutout that is not physically existent).
          -->
     <bool name="config_fillMainBuiltInDisplayCutout">true</bool>
+
+    <!-- The OnePlus camera finishes its image processing in the background. -->
+    <string-array name="config_defaultCachedAppFreezerExemptionPkgs" translatable="false">
+        <item>com.oplus.camera</item>
+    </string-array>
 </resources>
