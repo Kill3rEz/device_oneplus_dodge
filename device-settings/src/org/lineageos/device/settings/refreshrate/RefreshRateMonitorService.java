@@ -12,6 +12,7 @@ package org.lineageos.device.settings.refreshrate;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.database.ContentObserver;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.UserHandle;
@@ -26,12 +27,14 @@ import org.lineageos.device.settings.utils.ForegroundAppDetector;
 public class RefreshRateMonitorService extends Service {
 
     private static final String TAG = "RefreshRateMonitorService";
+    private static final String MAPS_PACKAGE = "com.google.android.apps.maps";
 
     private static volatile RefreshRateMonitorService sInstance;
 
     private RefreshRateController mRefreshRateController;
     private Handler mHandler;
     private ForegroundAppDetector mForegroundDetector;
+    private ContentObserver mMinModeObserver;
     private boolean mAppMonitoringActive = false;
 
     // "auto" = full dynamic range: peak 120 so SF can pick 90/120 by content,
@@ -53,12 +56,27 @@ public class RefreshRateMonitorService extends Service {
         mRefreshRateController = RefreshRateController.getInstance(this);
         mHandler = new Handler();
         mForegroundDetector = ForegroundAppDetector.getInstance(this);
+        mMinModeObserver = new ContentObserver(mHandler) {
+            @Override
+            public void onChange(boolean selfChange) {
+                handleStateChanged();
+            }
+        };
+        getContentResolver().registerContentObserver(
+                Settings.Global.getUriFor(Settings.Global.MINMODE_ACTIVE),
+                false,
+                mMinModeObserver
+        );
         if (Constants.DEBUG) Log.i(TAG, "Service created");
     }
 
     @Override
     public void onDestroy() {
         super.onDestroy();
+        if (mMinModeObserver != null) {
+            getContentResolver().unregisterContentObserver(mMinModeObserver);
+            mMinModeObserver = null;
+        }
         stopAppMonitoring();
         // Leave the last applied refresh-rate state in place: START_STICKY restarts
         // re-apply it from the controller, and nothing here is ever "stuck low"
@@ -111,8 +129,12 @@ public class RefreshRateMonitorService extends Service {
         if (!hasAppOverrides) {
             if (Constants.DEBUG) Log.i(TAG, "No app overrides - stopping app monitoring");
             stopAppMonitoring();
-            // Still apply global rate even without app overrides
-            applyRefreshRate(state.globalRefreshRate);
+            // Still apply global rate even without app overrides, yielding to auto/LTPO
+            // while AOD MinMode is active.
+            int targetFps = isMinModeActive()
+                    ? RefreshRateController.REFRESH_RATE_AUTO
+                    : state.globalRefreshRate;
+            applyRefreshRate(targetFps);
             return;
         }
 
@@ -126,11 +148,25 @@ public class RefreshRateMonitorService extends Service {
             // apply the (possibly changed) effective rate for the current app now,
             // otherwise a tile/settings change only takes effect on the next app switch
             String pkg = mForegroundDetector.getCurrentForegroundApp();
-            int targetFps = mRefreshRateController.getEffectiveRefreshRate(pkg);
+            int targetFps = getTargetRefreshRate(pkg);
             if (Constants.DEBUG) Log.i(TAG, "Applying effective rate " + targetFps
                     + " for current app " + pkg);
             applyRefreshRate(targetFps);
         }
+    }
+
+    private boolean isMinModeActive() {
+        return Settings.Global.getInt(
+                getContentResolver(), Settings.Global.MINMODE_ACTIVE, 0) == 1;
+    }
+
+    private int getTargetRefreshRate(String packageName) {
+        if (MAPS_PACKAGE.equals(packageName) && isMinModeActive()) {
+            if (Constants.DEBUG) Log.i(TAG, "MinMode active for " + packageName
+                    + ", yielding fixed override to auto/LTPO");
+            return RefreshRateController.REFRESH_RATE_AUTO;
+        }
+        return mRefreshRateController.getEffectiveRefreshRate(packageName);
     }
 
     // ===== App monitoring =====
@@ -146,7 +182,7 @@ public class RefreshRateMonitorService extends Service {
         mForegroundDetector.startMonitoring("RefreshRate", packageName -> {
             if (Constants.DEBUG) Log.i(TAG, "Foreground app: " + packageName);
 
-            int targetFps = mRefreshRateController.getEffectiveRefreshRate(packageName);
+            int targetFps = getTargetRefreshRate(packageName);
 
             if (Constants.DEBUG) {
                 String desc = targetFps == 0 ? "auto" : targetFps + " fps";
@@ -183,7 +219,7 @@ public class RefreshRateMonitorService extends Service {
         // floor, 1Hz idle); when disabled the panel is pinned to the panel max
         // (120) so it never drops below the mode rate - the kernel clamps 120
         // into whichever timing's mapping table is active, giving a fixed display.
-        boolean ltpo = mRefreshRateController.isLtpoEnabled();
+        boolean ltpo = mRefreshRateController.isLtpoEnabled() || isMinModeActive();
         int minFps = ltpo ? 0 : 120;
         FileUtils.writeLine(Constants.NODE_ADFR_MIN_FPS, String.valueOf(minFps));
 
