@@ -15,6 +15,7 @@ TARGET_EXCLUDES_AUDIOFX := true
 TARGET_FACE_UNLOCK_SUPPORTED := false
 TARGET_HAS_UDFPS := true
 WITH_GMS := true
+TARGET_AICORE_QC_SOC := SM8750
 RR_MAINTAINER := OscarM1019
 
 # envsetup accepts rr_* . Set the codename here as well so the version
