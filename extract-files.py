@@ -148,6 +148,9 @@ blob_fixups: blob_fixups_user_type = {
         .replace_needed('libtinyxml2.so', 'libtinyxml2-v34.so'),
     'odm/etc/init/init.camera_process.rc': blob_fixup()
         .regex_replace('    delete_recursion', '    #delete_recursion'),
+    # Qualcomm's audio context detector, which Now Playing waits on for music.
+    'odm/etc/resourcemanager.xml': blob_fixup()
+        .regex_replace('<param acd_enable="false" />', '<param acd_enable="true" />'),
     'odm/etc/sensor/config/pakala_mtp_oplus_shaking.json': blob_fixup()
         .regex_replace(r'("shaking_timeout":\{ "type": "int", "ver": )"0",(\s*"data": )"60"',
                        r'\g<1>"1",\g<2>"3600"'),
