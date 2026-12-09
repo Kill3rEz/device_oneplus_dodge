@@ -20,4 +20,8 @@
     <!-- SoftwareMusicHal + QuickLook session. Default is false in frameworks;
          overlay true after the device is validated for background recognition. -->
     <bool name="config_supportsBackgroundMusicRecognition">true</bool>
+
+    <!-- Now Playing listens only while the audio DSP hears music. extract-files.py turns on
+         acd_enable in resourcemanager.xml for it. -->
+    <bool name="config_backgroundMusicRecognitionUsesQcAcd">true</bool>
 </resources>
