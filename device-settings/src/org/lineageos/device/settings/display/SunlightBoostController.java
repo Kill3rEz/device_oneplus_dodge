@@ -110,6 +110,9 @@ public class SunlightBoostController {
                     boolean on = isDisplayOn();
                     if (on != mDisplayOn) {
                         mDisplayOn = on;
+                        if (on) {
+                            HbmController.getInstance(mContext).syncState();
+                        }
                         updateState();
                     }
                 }
@@ -134,6 +137,9 @@ public class SunlightBoostController {
             mRegistered = true;
         }
         mDisplayOn = isDisplayOn();
+        if (mDisplayOn) {
+            HbmController.getInstance(mContext).syncState();
+        }
 
         // Reconcile a boost left latched by a crash or service restart: if the
         // node no longer reads enabled the user (or a reboot) already cleared it
