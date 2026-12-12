@@ -12,6 +12,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.BatteryManager;
+import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.Log;
 
@@ -28,6 +29,9 @@ public class BypassChargingController {
     private static final String BYPASS_ENABLED = "0";
     private static final String BYPASS_DISABLED = "1";
     private static final String KEY_BATTERY_LEVEL = "current_battery_level";
+    private static final String KEY_FRAMEWORK_SUPPORTED = "rr_bypass_charge_supported";
+    private static final String KEY_FRAMEWORK_EXTERNAL = "rr_bypass_charge_external";
+    static final String KEY_FRAMEWORK_STATE = "rr_bypass_charge_state";
 
     private int mBatteryLevel;
     private final Context mContext;
@@ -107,7 +111,30 @@ public class BypassChargingController {
 
     // ===== Hardware control =====
 
+    private boolean isFrameworkManaged() {
+        return Settings.Global.getInt(mContext.getContentResolver(),
+                KEY_FRAMEWORK_SUPPORTED, 0) == 1;
+    }
+
+    private boolean requestFrameworkBypass(boolean bypass) {
+        final int value = bypass ? 1 : 0;
+        try {
+            if (Settings.Global.getInt(mContext.getContentResolver(),
+                    KEY_FRAMEWORK_EXTERNAL, 0) == value) {
+                return true;
+            }
+            return Settings.Global.putInt(mContext.getContentResolver(),
+                    KEY_FRAMEWORK_EXTERNAL, value);
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to pass the bypass request to the framework", e);
+            return false;
+        }
+    }
+
     private boolean enableHardwareBypass() {
+        if (isFrameworkManaged()) {
+            return requestFrameworkBypass(true);
+        }
         try {
             FileUtils.writeLine(Constants.NODE_BYPASS_CHARGING, BYPASS_ENABLED);
             String verify = FileUtils.readLine(Constants.NODE_BYPASS_CHARGING);
@@ -124,6 +151,9 @@ public class BypassChargingController {
     }
 
     private boolean disableHardwareBypass() {
+        if (isFrameworkManaged()) {
+            return requestFrameworkBypass(false);
+        }
         try {
             FileUtils.writeLine(Constants.NODE_BYPASS_CHARGING, BYPASS_DISABLED);
             String verify = FileUtils.readLine(Constants.NODE_BYPASS_CHARGING);
@@ -141,6 +171,13 @@ public class BypassChargingController {
 
     /** Whether the phone runs on the charger right now, with charging paused. */
     public boolean isBypassActive() {
+        if (isFrameworkManaged()) {
+            return isPlugged()
+                    && Settings.Global.getInt(mContext.getContentResolver(),
+                            KEY_FRAMEWORK_EXTERNAL, 0) == 1
+                    && Settings.Global.getInt(mContext.getContentResolver(),
+                            KEY_FRAMEWORK_STATE, 0) != 0;
+        }
         return isPlugged()
                 && BYPASS_ENABLED.equals(FileUtils.readLine(Constants.NODE_BYPASS_CHARGING));
     }

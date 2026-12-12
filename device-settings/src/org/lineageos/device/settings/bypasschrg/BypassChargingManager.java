@@ -21,11 +21,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageManager;
+import android.database.ContentObserver;
 import android.graphics.drawable.Icon;
 import android.os.BatteryManager;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.UserHandle;
+import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.Log;
 
@@ -58,6 +60,7 @@ public class BypassChargingManager extends Service {
     private String mNotificationText;
 
     private BroadcastReceiver mBatteryReceiver;
+    private ContentObserver mFrameworkStateObserver;
 
     // ===== Lifecycle =====
 
@@ -70,12 +73,24 @@ public class BypassChargingManager extends Service {
         mNotificationManager = getSystemService(NotificationManager.class);
         mNotificationManager.createNotificationChannel(new NotificationChannel(CHANNEL_ID,
                 getString(R.string.bypass_charging_title), NotificationManager.IMPORTANCE_LOW));
+        mFrameworkStateObserver = new ContentObserver(mHandler) {
+            @Override
+            public void onChange(boolean selfChange) {
+                if (sInstance == BypassChargingManager.this) {
+                    handleStateChanged();
+                }
+            }
+        };
+        getContentResolver().registerContentObserver(
+                Settings.Global.getUriFor(BypassChargingController.KEY_FRAMEWORK_STATE),
+                false, mFrameworkStateObserver);
         if (Constants.DEBUG) Log.i(TAG, "Created");
     }
 
     @Override
     public void onDestroy() {
         super.onDestroy();
+        getContentResolver().unregisterContentObserver(mFrameworkStateObserver);
         unregisterBatteryReceiver();
         stopAppMonitoring();
         mNotificationManager.cancel(NOTIFICATION_ID);
