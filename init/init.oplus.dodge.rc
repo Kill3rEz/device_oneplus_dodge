@@ -1,0 +1,23 @@
+#
+# SPDX-FileCopyrightText: The Resurrected Remix Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
+# Game profile
+on property:sys.boot_completed=1
+    write /proc/sys/walt/sched_pipeline_util_thres 0
+
+on property:sys.rr.game_profile=overdrive
+    write /proc/sys/walt/sched_pipeline_util_thres 400
+
+on property:sys.rr.game_profile=rise
+    write /proc/sys/walt/sched_pipeline_util_thres 0
+
+on property:sys.rr.game_profile=balance
+    write /proc/sys/walt/sched_pipeline_util_thres 0
+
+on property:sys.rr.game_profile=eco
+    write /proc/sys/walt/sched_pipeline_util_thres 0
+
+on property:sys.rr.game_profile=none
+    write /proc/sys/walt/sched_pipeline_util_thres 0

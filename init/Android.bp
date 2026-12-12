@@ -1,0 +1,11 @@
+//
+// SPDX-FileCopyrightText: The Resurrected Remix Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+prebuilt_etc {
+    name: "init.oplus.dodge.rc",
+    src: "init.oplus.dodge.rc",
+    sub_dir: "init",
+    device_specific: true,
+}
