@@ -28,6 +28,7 @@ public class RefreshRateMonitorService extends Service {
 
     private static final String TAG = "RefreshRateMonitorService";
     private static final String MAPS_PACKAGE = "com.google.android.apps.maps";
+    private static final String KEY_GAME_REFRESH_ACTIVE = "rr_game_refresh_active";
 
     private static volatile RefreshRateMonitorService sInstance;
 
@@ -35,6 +36,7 @@ public class RefreshRateMonitorService extends Service {
     private Handler mHandler;
     private ForegroundAppDetector mForegroundDetector;
     private ContentObserver mMinModeObserver;
+    private ContentObserver mGameRefreshObserver;
     private boolean mAppMonitoringActive = false;
 
     // "auto" = full dynamic range: peak 120 so SF can pick 90/120 by content,
@@ -67,6 +69,19 @@ public class RefreshRateMonitorService extends Service {
                 false,
                 mMinModeObserver
         );
+        mGameRefreshObserver = new ContentObserver(mHandler) {
+            @Override
+            public void onChange(boolean selfChange) {
+                if (!isGameRefreshActive()) {
+                    handleStateChanged();
+                }
+            }
+        };
+        getContentResolver().registerContentObserver(
+                Settings.Global.getUriFor(KEY_GAME_REFRESH_ACTIVE),
+                false,
+                mGameRefreshObserver
+        );
         if (Constants.DEBUG) Log.i(TAG, "Service created");
     }
 
@@ -76,6 +91,10 @@ public class RefreshRateMonitorService extends Service {
         if (mMinModeObserver != null) {
             getContentResolver().unregisterContentObserver(mMinModeObserver);
             mMinModeObserver = null;
+        }
+        if (mGameRefreshObserver != null) {
+            getContentResolver().unregisterContentObserver(mGameRefreshObserver);
+            mGameRefreshObserver = null;
         }
         stopAppMonitoring();
         // Leave the last applied refresh-rate state in place: START_STICKY restarts
@@ -160,6 +179,11 @@ public class RefreshRateMonitorService extends Service {
                 getContentResolver(), Settings.Global.MINMODE_ACTIVE, 0) == 1;
     }
 
+    private boolean isGameRefreshActive() {
+        return Settings.Global.getInt(
+                getContentResolver(), KEY_GAME_REFRESH_ACTIVE, 0) != 0;
+    }
+
     private int getTargetRefreshRate(String packageName) {
         if (MAPS_PACKAGE.equals(packageName) && isMinModeActive()) {
             if (Constants.DEBUG) Log.i(TAG, "MinMode active for " + packageName
@@ -207,6 +231,11 @@ public class RefreshRateMonitorService extends Service {
     // ===== Refresh rate application via Settings =====
 
     private void applyRefreshRate(int fps) {
+        if (isGameRefreshActive()) {
+            if (Constants.DEBUG) Log.i(TAG, "Game Space holds the refresh rate, skipping");
+            return;
+        }
+
         // HBM pins the refresh rate to 120Hz to avoid timing-switch flashes; don't
         // fight that pin - overrides re-apply on the next app change after HBM ends
         if (HbmController.getInstance(this).isHbmEnabled()) {
