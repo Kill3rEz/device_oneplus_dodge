@@ -221,4 +221,8 @@
     <string name="hbm_unavailable_pwm_active">PWM е активен</string>
     <string name="refresh_rate_locked_hbm">Заключено на 120 Hz (HBM)</string>
     <string name="add_app">Добавяне на приложение</string>
+    <string name="bypass_notification_title">Заобикаляне на зареждането включено</string>
+    <string name="bypass_notification_text">Работи на зарядно. Батерията остава на %1$d%%.</string>
+    <string name="bypass_notification_app">Работи на зарядно, докато %1$s е отворено.</string>
+    <string name="bypass_notification_turn_off">"Изключване"</string>
 </resources>

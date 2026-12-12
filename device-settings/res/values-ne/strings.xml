@@ -221,4 +221,8 @@
     <string name="refresh_rate_locked_hbm">120Hz मा लक (HBM)</string>
     <string name="delete_message">चयन गरिएको वस्तु हटाउने हो?</string>
     <string name="add_app">एप थप्नुहोस्</string>
+    <string name="bypass_notification_title">बाइपास चार्जिङ सक्रिय</string>
+    <string name="bypass_notification_text">चार्जरमा चलिरहेको छ। ब्याट्री %1$d%% मा रहन्छ।</string>
+    <string name="bypass_notification_app">%1$s खुला हुँदा चार्जरमा चलिरहेको छ।</string>
+    <string name="bypass_notification_turn_off">"अफ गर्नुहोस्"</string>
 </resources>

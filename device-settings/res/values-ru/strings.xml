@@ -221,4 +221,8 @@
     <string name="hbm_unavailable_pwm_active">ШИМ активен</string>
     <string name="refresh_rate_locked_hbm">Зафиксировано на 120 Гц (HBM)</string>
     <string name="add_app">Добавить приложение</string>
+    <string name="bypass_notification_title">Обход зарядки вкл.</string>
+    <string name="bypass_notification_text">Подключено к зарядке. Заряд остаётся на уровне %1$d%%.</string>
+    <string name="bypass_notification_app">Подключено к зарядке, пока открыто приложение %1$s.</string>
+    <string name="bypass_notification_turn_off">"Отключить"</string>
 </resources>

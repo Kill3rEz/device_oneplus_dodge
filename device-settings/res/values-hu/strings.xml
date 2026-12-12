@@ -221,4 +221,8 @@
     <string name="hbm_unavailable_pwm_active">A PWM aktív</string>
     <string name="refresh_rate_locked_hbm">120 Hz-re zárolva (HBM)</string>
     <string name="add_app">Alkalmazás hozzáadása</string>
+    <string name="bypass_notification_title">Töltés megkerülése be</string>
+    <string name="bypass_notification_text">A töltőn fut. Az akkumulátor %1$d%%-on marad.</string>
+    <string name="bypass_notification_app">A töltőn fut, miközben a(z) %1$s nyitva van.</string>
+    <string name="bypass_notification_turn_off">"Kikapcsolás"</string>
 </resources>

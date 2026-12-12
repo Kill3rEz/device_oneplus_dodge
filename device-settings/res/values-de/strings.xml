@@ -221,4 +221,8 @@
     <string name="hbm_unavailable_pwm_active">PWM ist aktiv</string>
     <string name="refresh_rate_locked_hbm">Auf 120 Hz fixiert (HBM)</string>
     <string name="add_app">App hinzufügen</string>
+    <string name="bypass_notification_title">Bypass-Laden an</string>
+    <string name="bypass_notification_text">Wird am Ladegerät betrieben. Der Akku bleibt bei %1$d%%.</string>
+    <string name="bypass_notification_app">Wird am Ladegerät betrieben, während %1$s geöffnet ist.</string>
+    <string name="bypass_notification_turn_off">"Deaktivieren"</string>
 </resources>

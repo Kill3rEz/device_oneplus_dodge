@@ -36,4 +36,5 @@
     <string name="delete_message">A bheil thu airson an nì a thagh thu a thoirt air falbh?</string>
     <string name="on">Air</string>
     <string name="off">Dheth</string>
+    <string name="bypass_notification_turn_off">Cuir dheth</string>
 </resources>

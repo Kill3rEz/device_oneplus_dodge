@@ -221,4 +221,8 @@
     <string name="hbm_unavailable_pwm_active">PWM aktivdir</string>
     <string name="refresh_rate_locked_hbm">120 Hs-də kilidlənib (HBM)</string>
     <string name="add_app">Tətbiq əlavə edin</string>
+    <string name="bypass_notification_title">Batareyanın doldurulması açıldı</string>
+    <string name="bypass_notification_text">Şarj cihazında işləyir. Batareya %1$d%% səviyyəsində qalır.</string>
+    <string name="bypass_notification_app">%1$s açıq olarkən şarj cihazında işləyir.</string>
+    <string name="bypass_notification_turn_off">"Deaktiv edin"</string>
 </resources>

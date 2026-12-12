@@ -38,4 +38,5 @@
     <string name="delete_message">Nche boles bogare s\'elementu seletzionadu?</string>
     <string name="on">Ativu</string>
     <string name="off">Istudadu</string>
+    <string name="bypass_notification_turn_off">Istuda</string>
 </resources>

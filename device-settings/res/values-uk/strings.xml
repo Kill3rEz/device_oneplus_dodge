@@ -221,4 +221,8 @@
     <string name="hbm_unavailable_pwm_active">PWM активний</string>
     <string name="refresh_rate_locked_hbm">Зафіксовано на 120 Гц (HBM)</string>
     <string name="add_app">Додати застосунок</string>
+    <string name="bypass_notification_title">Обхід заряджання увімкнено</string>
+    <string name="bypass_notification_text">Працює від зарядки. Заряд батареї залишається на %1$d%%.</string>
+    <string name="bypass_notification_app">Працює від зарядки, поки відкрито %1$s.</string>
+    <string name="bypass_notification_turn_off">"Вимкнути"</string>
 </resources>

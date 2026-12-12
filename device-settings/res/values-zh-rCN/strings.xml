@@ -221,4 +221,8 @@
     <string name="hbm_unavailable_pwm_active">PWM 已启用</string>
     <string name="refresh_rate_locked_hbm">已锁定在 120Hz（HBM）</string>
     <string name="add_app">添加应用</string>
+    <string name="bypass_notification_title">旁路充电已开启</string>
+    <string name="bypass_notification_text">正在充电，电池保持在 %1$d%%。</string>
+    <string name="bypass_notification_app">%1$s 打开时正在充电。</string>
+    <string name="bypass_notification_turn_off">"关闭"</string>
 </resources>

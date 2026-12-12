@@ -221,4 +221,8 @@
     <string name="refresh_rate_locked_hbm">120 Гцте кулпуланган (HBM)</string>
     <string name="delete_message">Тандалган нерсе өчүрүлсүнбү?</string>
     <string name="add_app">Колдонмо кошуу</string>
+    <string name="bypass_notification_title">Батареяны айланып өтүү күйүк</string>
+    <string name="bypass_notification_text">Зарядда иштеп жатат. Батарея %1$d%% деңгээлинде калат.</string>
+    <string name="bypass_notification_app">%1$s ачык болгондо зарядда иштеп жатат.</string>
+    <string name="bypass_notification_turn_off">"Өчүрүү"</string>
 </resources>

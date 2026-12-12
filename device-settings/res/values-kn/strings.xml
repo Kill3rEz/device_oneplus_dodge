@@ -221,4 +221,8 @@
     <string name="hbm_unavailable_pwm_active">PWM ಸಕ್ರಿಯವಾಗಿದೆ</string>
     <string name="refresh_rate_locked_hbm">120Hz ನಲ್ಲಿ ಲಾಕ್ ಆಗಿದೆ (HBM)</string>
     <string name="add_app">ಆ್ಯಪ್ ಸೇರಿಸಿ</string>
+    <string name="bypass_notification_title">ಬೈಪಾಸ್ ಚಾರ್ಜಿಂಗ್ ಆನ್</string>
+    <string name="bypass_notification_text">ಚಾರ್ಜರ್‌ನಲ್ಲಿ ಚಾಲನೆಯಲ್ಲಿದೆ. ಬ್ಯಾಟರಿ %1$d%% ನಲ್ಲಿದೆ.</string>
+    <string name="bypass_notification_app">%1$s ತೆರೆದಿರುವಾಗ ಚಾರ್ಜರ್‌ನಲ್ಲಿ ಚಾಲನೆಯಲ್ಲಿದೆ.</string>
+    <string name="bypass_notification_turn_off">"ಆಫ್ ಮಾಡಿ"</string>
 </resources>

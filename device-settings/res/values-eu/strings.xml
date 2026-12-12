@@ -221,4 +221,8 @@
     <string name="hbm_unavailable_pwm_active">PWM aktibo dago</string>
     <string name="refresh_rate_locked_hbm">120 Hz-tan blokeatuta (HBM)</string>
     <string name="add_app">Gehitu aplikazioa</string>
+    <string name="bypass_notification_title">Karga-bypassa aktibo</string>
+    <string name="bypass_notification_text">Kargagailuan ari da. Bateriak %1$d%% mantentzen du.</string>
+    <string name="bypass_notification_app">Kargagailuan ari da, %1$s irekita dagoen bitartean.</string>
+    <string name="bypass_notification_turn_off">"Desaktibatu"</string>
 </resources>

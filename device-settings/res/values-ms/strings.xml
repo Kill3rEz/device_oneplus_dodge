@@ -221,4 +221,8 @@
     <string name="refresh_rate_locked_hbm">Dikunci pada 120Hz (HBM)</string>
     <string name="delete_message">Alih keluar item yang dipilih?</string>
     <string name="add_app">Tambah Aplikasi</string>
+    <string name="bypass_notification_title">Pengecasan pintas dihidupkan</string>
+    <string name="bypass_notification_text">Sedang mengecas. Bateri kekal pada %1$d%%.</string>
+    <string name="bypass_notification_app">Sedang mengecas semasa %1$s dibuka.</string>
+    <string name="bypass_notification_turn_off">"Matikan"</string>
 </resources>

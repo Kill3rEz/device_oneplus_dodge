@@ -221,4 +221,8 @@
     <string name="refresh_rate_locked_hbm">Naka-lock sa 120Hz (HBM)</string>
     <string name="delete_message">Alisin ang napiling item?</string>
     <string name="add_app">Magdagdag ng Application</string>
+    <string name="bypass_notification_title">Naka-on ang bypass charging</string>
+    <string name="bypass_notification_text">Nagcha-charge. Mananatili sa %1$d%% ang baterya.</string>
+    <string name="bypass_notification_app">Nagcha-charge habang bukas ang %1$s.</string>
+    <string name="bypass_notification_turn_off">"I-off"</string>
 </resources>

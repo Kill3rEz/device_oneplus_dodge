@@ -221,4 +221,8 @@
     <string name="refresh_rate_locked_hbm">120 Гц-ке бекітілген (HBM)</string>
     <string name="delete_message">Таңдалған элементті өшіру керек пе?</string>
     <string name="add_app">Қолданба қосу</string>
+    <string name="bypass_notification_title">Зарядты айналып өту қосулы</string>
+    <string name="bypass_notification_text">Зарядтауда жұмыс істеп тұр. Батарея %1$d%% деңгейінде қалады.</string>
+    <string name="bypass_notification_app">%1$s ашық кезде зарядтауда жұмыс істеп тұр.</string>
+    <string name="bypass_notification_turn_off">"Өшіру"</string>
 </resources>

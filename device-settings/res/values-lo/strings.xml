@@ -221,4 +221,8 @@
     <string name="refresh_rate_locked_hbm">ລັອກທີ່ 120Hz (HBM)</string>
     <string name="delete_message">ລຶບລາຍການທີ່ເລືອກອອກບໍ?</string>
     <string name="add_app">ເພີ່ມແອັບ</string>
+    <string name="bypass_notification_title">ເປີດການຂ້າມການສາກໄຟ</string>
+    <string name="bypass_notification_text">ກຳລັງສາກໄຟ. ແບັດເຕີຣີຄົງຢູ່ທີ່ %1$d%%.</string>
+    <string name="bypass_notification_app">ກຳລັງສາກໄຟຂະນະທີ່ %1$s ເປີດຢູ່.</string>
+    <string name="bypass_notification_turn_off">"ປິດ"</string>
 </resources>

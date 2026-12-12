@@ -221,4 +221,8 @@
     <string name="refresh_rate_locked_hbm">Užfiksuota 120 Hz (DRR)</string>
     <string name="delete_message">Pašalinti pasirinktą elementą?</string>
     <string name="add_app">Pridėti programą</string>
+    <string name="bypass_notification_title">Apėjimas įkrovimui įjungtas</string>
+    <string name="bypass_notification_text">Veikia kraunant. Akumuliatorius išlieka %1$d%%.</string>
+    <string name="bypass_notification_app">Veikia kraunant, kol atidarytas %1$s.</string>
+    <string name="bypass_notification_turn_off">"Išjungti"</string>
 </resources>

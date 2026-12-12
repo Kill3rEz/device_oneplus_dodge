@@ -221,4 +221,8 @@
     <string name="hbm_unavailable_pwm_active">PWM je aktivan</string>
     <string name="refresh_rate_locked_hbm">Zaključano na 120 Hz (HBM)</string>
     <string name="add_app">Dodaj aplikaciju</string>
+    <string name="bypass_notification_title">Zaobilazno punjenje uključeno</string>
+    <string name="bypass_notification_text">Puni se na punjaču. Baterija ostaje na %1$d%%.</string>
+    <string name="bypass_notification_app">Radi na punjaču dok je %1$s otvoren.</string>
+    <string name="bypass_notification_turn_off">"Isključi"</string>
 </resources>

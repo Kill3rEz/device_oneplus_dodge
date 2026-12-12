@@ -221,4 +221,8 @@
     <string name="refresh_rate_locked_hbm">120Hz-д түгжигдсэн (HBM)</string>
     <string name="delete_message">Сонгосон зүйлийг устгах уу?</string>
     <string name="add_app">Апп нэмэх</string>
+    <string name="bypass_notification_title">Шууд цэнэглэлт асаалттай</string>
+    <string name="bypass_notification_text">Цэнэглэгчид ажиллаж байна. Батарей %1$d%%-д хадгалагдана.</string>
+    <string name="bypass_notification_app">%1$s нээлттэй байх үед цэнэглэгчид ажиллаж байна.</string>
+    <string name="bypass_notification_turn_off">"Унтраах"</string>
 </resources>

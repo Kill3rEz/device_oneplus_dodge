@@ -221,4 +221,8 @@
     <string name="refresh_rate_locked_hbm">120Hz ରେ ଲକ (HBM)</string>
     <string name="delete_message">ବାଛାଯାଇଥିବା ଆଇଟମ କାଢ଼ିଦେବେ କି?</string>
     <string name="add_app">ଆବେଦନ ଯୋଡ଼ନ୍ତୁ</string>
+    <string name="bypass_notification_title">ବାଇପାସ୍ ଚାର୍ଜିଂ ଅନ୍</string>
+    <string name="bypass_notification_text">ଚାର୍ଜରରେ ଚାଲୁଛି। ବ୍ୟାଟେରୀ %1$d%% ରେ ରହେ।</string>
+    <string name="bypass_notification_app">%1$s ଖୋଲା ଥିବାବେଳେ ଚାର୍ଜରରେ ଚାଲୁଛି।</string>
+    <string name="bypass_notification_turn_off">"ବନ୍ଦ କରନ୍ତୁ"</string>
 </resources>

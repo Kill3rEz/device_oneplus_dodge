@@ -221,4 +221,8 @@
     <string name="refresh_rate_locked_hbm">Կողպված է 120Hz-ի վրա (HBM)</string>
     <string name="delete_message">Հեռացնե՞լ ընտրված տարրը</string>
     <string name="add_app">Ավելացնել հավելված</string>
+    <string name="bypass_notification_title">Անցումային լիցքավորումը միացված</string>
+    <string name="bypass_notification_text">Լիցքավորվում է։ Մարտկոցը մնում է %1$d%%։</string>
+    <string name="bypass_notification_app">Լիցքավորվում է, մինչ %1$s-ը բաց է։</string>
+    <string name="bypass_notification_turn_off">"Անջատել"</string>
 </resources>

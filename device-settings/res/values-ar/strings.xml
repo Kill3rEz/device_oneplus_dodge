@@ -221,4 +221,8 @@
     <string name="hbm_unavailable_pwm_active">PWM نشط</string>
     <string name="refresh_rate_locked_hbm">مثبّت على 120 هرتز (HBM)</string>
     <string name="add_app">إضافة تطبيق</string>
+    <string name="bypass_notification_title">الشحن المباشر مفعّل</string>
+    <string name="bypass_notification_text">قيد الشحن. تبقى البطارية عند %1$d%%.</string>
+    <string name="bypass_notification_app">قيد الشحن أثناء فتح %1$s.</string>
+    <string name="bypass_notification_turn_off">"إيقاف"</string>
 </resources>

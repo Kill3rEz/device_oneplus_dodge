@@ -43,4 +43,5 @@
     <string name="delete_message">Tynnu\'r eitem dan sylw?</string>
     <string name="on">Ymlaen</string>
     <string name="off">I ffwrdd</string>
+    <string name="bypass_notification_turn_off">Diffodd</string>
 </resources>

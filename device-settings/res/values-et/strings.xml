@@ -221,4 +221,8 @@
     <string name="hbm_unavailable_pwm_active">PWM on aktiivne</string>
     <string name="refresh_rate_locked_hbm">Lukustatud 120 Hz-le (HBM)</string>
     <string name="add_app">Lisa rakendus</string>
+    <string name="bypass_notification_title">Mööduslaadimine sees</string>
+    <string name="bypass_notification_text">Laeb laadijal. Aku püsib tasemel %1$d%%.</string>
+    <string name="bypass_notification_app">Töötab laadijal, kui %1$s on avatud.</string>
+    <string name="bypass_notification_turn_off">"Lülita välja"</string>
 </resources>

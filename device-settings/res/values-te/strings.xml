@@ -221,4 +221,8 @@
     <string name="refresh_rate_locked_hbm">120Hz వద్ద లాక్ చేయబడింది (HBM)</string>
     <string name="delete_message">ఎంచుకున్న అంశాన్ని తీసివేయాలా?</string>
     <string name="add_app">అప్లికేషన్‌ను జోడించండి</string>
+    <string name="bypass_notification_title">బైపాస్ ఛార్జింగ్ ఆన్</string>
+    <string name="bypass_notification_text">ఛార్జర్‌పై నడుస్తోంది. బ్యాటరీ %1$d%% వద్ద ఉంది.</string>
+    <string name="bypass_notification_app">%1$s తెరిచి ఉన్నప్పుడు ఛార్జర్‌పై నడుస్తోంది.</string>
+    <string name="bypass_notification_turn_off">"ఆఫ్ చేయండి"</string>
 </resources>

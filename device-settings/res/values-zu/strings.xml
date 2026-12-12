@@ -221,4 +221,8 @@
     <string name="refresh_rate_locked_hbm">Kukhiywe ku-120Hz (HBM)</string>
     <string name="delete_message">Susa into ekhethiwe?</string>
     <string name="add_app">Engeza Uhlelo Lokusebenza</string>
+    <string name="bypass_notification_title">Ukugcina ukushaja kuvuliwe</string>
+    <string name="bypass_notification_text">Ichaja. Ibhethri lihlala ku-%1$d%%.</string>
+    <string name="bypass_notification_app">Ichaja ngenkathi %1$s ivulekile.</string>
+    <string name="bypass_notification_turn_off">"Vala"</string>
 </resources>

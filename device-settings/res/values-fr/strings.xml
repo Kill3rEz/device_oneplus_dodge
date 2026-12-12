@@ -221,4 +221,8 @@
     <string name="hbm_unavailable_pwm_active">Le PWM est actif</string>
     <string name="refresh_rate_locked_hbm">Verrouillé à 120 Hz (HBM)</string>
     <string name="add_app">Ajouter une application</string>
+    <string name="bypass_notification_title">Charge bypass activée</string>
+    <string name="bypass_notification_text">En charge. La batterie reste à %1$d%%.</string>
+    <string name="bypass_notification_app">En charge pendant que %1$s est ouvert.</string>
+    <string name="bypass_notification_turn_off">"Désactiver"</string>
 </resources>

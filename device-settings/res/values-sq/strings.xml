@@ -221,4 +221,8 @@
     <string name="hbm_unavailable_pwm_active">PWM është aktive</string>
     <string name="refresh_rate_locked_hbm">I kyçur në 120Hz (HBM)</string>
     <string name="add_app">Shto aplikacion</string>
+    <string name="bypass_notification_title">Kalimi i ngarkimit aktiv</string>
+    <string name="bypass_notification_text">Po ngarkohet në karikues. Bateria mbetet në %1$d%%.</string>
+    <string name="bypass_notification_app">Po ngarkohet në karikues ndërsa %1$s është i hapur.</string>
+    <string name="bypass_notification_turn_off">"Çaktivizo"</string>
 </resources>

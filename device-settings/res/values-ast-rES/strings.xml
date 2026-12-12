@@ -37,4 +37,5 @@
     <string name="delete_message">¿Quies quitar l\'elementu seleicionáu?</string>
     <string name="on">Sí</string>
     <string name="off">Non</string>
+    <string name="bypass_notification_turn_off">Desactivar</string>
 </resources>

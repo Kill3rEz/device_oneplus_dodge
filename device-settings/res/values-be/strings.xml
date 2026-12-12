@@ -221,4 +221,8 @@
     <string name="hbm_unavailable_pwm_active">ШІМ актыўны</string>
     <string name="refresh_rate_locked_hbm">Зафіксавана на 120 Гц (ВЯ)</string>
     <string name="add_app">Дадаць праграму</string>
+    <string name="bypass_notification_title">Абыход зарадкі ўключаны</string>
+    <string name="bypass_notification_text">Працуе ад зараднай прылады. Узровень батарэі застаецца на %1$d%%.</string>
+    <string name="bypass_notification_app">Працуе ад зараднай прылады, пакуль адкрыта %1$s.</string>
+    <string name="bypass_notification_turn_off">"Выключыць"</string>
 </resources>

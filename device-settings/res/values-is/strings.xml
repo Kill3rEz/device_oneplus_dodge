@@ -221,4 +221,8 @@
     <string name="hbm_unavailable_pwm_active">PWM er virkt</string>
     <string name="refresh_rate_locked_hbm">Læst á 120 Hz (HBM)</string>
     <string name="add_app">Bæta við forriti</string>
+    <string name="bypass_notification_title">Sleppihleðsla kveikt</string>
+    <string name="bypass_notification_text">Í hleðslu. Rafhlaðan helst í %1$d%%.</string>
+    <string name="bypass_notification_app">Í hleðslu meðan %1$s er opið.</string>
+    <string name="bypass_notification_turn_off">"Slökkva"</string>
 </resources>

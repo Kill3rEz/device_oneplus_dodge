@@ -221,4 +221,8 @@
     <string name="hbm_unavailable_pwm_active">PWM กำลังทำงาน</string>
     <string name="refresh_rate_locked_hbm">ล็อกที่ 120Hz (HBM)</string>
     <string name="add_app">เพิ่มแอป</string>
+    <string name="bypass_notification_title">เปิดการชาร์จแบบบายพาส</string>
+    <string name="bypass_notification_text">กำลังชาร์จอยู่ แบตเตอรี่คงที่ที่ %1$d%%</string>
+    <string name="bypass_notification_app">กำลังชาร์จอยู่ขณะเปิด %1$s</string>
+    <string name="bypass_notification_turn_off">"ปิด"</string>
 </resources>

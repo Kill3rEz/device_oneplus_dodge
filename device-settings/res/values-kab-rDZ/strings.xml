@@ -29,4 +29,6 @@
     <string name="delete_message">Kkes aferdis ittwafernen?</string>
     <string name="on">Irmed</string>
     <string name="off">Insa</string>
+    <string name="gaming_category_title">Uraren</string>
+    <string name="bypass_notification_turn_off">Sens</string>
 </resources>

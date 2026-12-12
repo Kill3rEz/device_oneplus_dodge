@@ -221,4 +221,8 @@
     <string name="hbm_unavailable_pwm_active">PWM が有効です</string>
     <string name="refresh_rate_locked_hbm">120Hz に固定（HBM）</string>
     <string name="add_app">アプリを追加</string>
+    <string name="bypass_notification_title">バイパス充電 オン</string>
+    <string name="bypass_notification_text">充電中です。バッテリーは %1$d%% のままです。</string>
+    <string name="bypass_notification_app">%1$s の表示中に充電しています。</string>
+    <string name="bypass_notification_turn_off">"OFF にする"</string>
 </resources>

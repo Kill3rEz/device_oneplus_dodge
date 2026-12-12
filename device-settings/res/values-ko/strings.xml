@@ -221,4 +221,8 @@
     <string name="hbm_unavailable_pwm_active">PWM 작동 중</string>
     <string name="refresh_rate_locked_hbm">120Hz로 고정됨(HBM)</string>
     <string name="add_app">앱 추가</string>
+    <string name="bypass_notification_title">우회 충전 켜기</string>
+    <string name="bypass_notification_text">충전 중입니다. 배터리는 %1$d%%에 머물러 있습니다.</string>
+    <string name="bypass_notification_app">%1$s이(가) 열려 있는 동안 충전 중입니다.</string>
+    <string name="bypass_notification_turn_off">"사용 중지"</string>
 </resources>

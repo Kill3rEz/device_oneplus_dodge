@@ -221,4 +221,8 @@
     <string name="hbm_unavailable_pwm_active">PWM on aktiivinen</string>
     <string name="refresh_rate_locked_hbm">Lukittu 120 Hz:iin (HBM)</string>
     <string name="add_app">Lisää sovellus</string>
+    <string name="bypass_notification_title">Ohitava lataus päällä</string>
+    <string name="bypass_notification_text">Latautuu laturissa. Akku pysyy %1$d %%:ssa.</string>
+    <string name="bypass_notification_app">Latauksessa, kun %1$s on auki.</string>
+    <string name="bypass_notification_turn_off">"Laita pois päältä"</string>
 </resources>

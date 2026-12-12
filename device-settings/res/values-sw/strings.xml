@@ -221,4 +221,8 @@
     <string name="refresh_rate_locked_hbm">Imefungwa kwa 120Hz (HBM)</string>
     <string name="delete_message">Ungependa kuondoa kipengee kilichochaguliwa?</string>
     <string name="add_app">Ongeza Programu</string>
+    <string name="bypass_notification_title">Kuchaji kwa kupita kumewashwa</string>
+    <string name="bypass_notification_text">Inachaji kwa chaja. Betri inabaki %1$d%%.</string>
+    <string name="bypass_notification_app">Inachaji kwenye chaja wakati %1$s iko wazi.</string>
+    <string name="bypass_notification_turn_off">"Zima"</string>
 </resources>

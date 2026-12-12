@@ -26,4 +26,6 @@
     <string name="delete">Läschen</string>
     <string name="on">Un</string>
     <string name="off">Aus</string>
+    <string name="gaming_category_title">Spiller</string>
+    <string name="bypass_notification_turn_off">Ausschalten</string>
 </resources>

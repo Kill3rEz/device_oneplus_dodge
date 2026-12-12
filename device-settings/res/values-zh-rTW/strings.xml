@@ -220,4 +220,9 @@
     <string name="hbm_unavailable_pwm_active">PWM 已啟用</string>
     <string name="refresh_rate_locked_hbm">已鎖定在 120Hz（HBM）</string>
     <string name="add_app">新增應用程式</string>
+    <string name="notification_slider_flashlight_blink">閃爍</string>
+    <string name="bypass_notification_title">旁路充電已開啟</string>
+    <string name="bypass_notification_text">正在充電，電池保持在 %1$d%%。</string>
+    <string name="bypass_notification_app">%1$s 開啟時正在充電。</string>
+    <string name="bypass_notification_turn_off">"關閉"</string>
 </resources>

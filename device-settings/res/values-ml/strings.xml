@@ -221,4 +221,8 @@
     <string name="refresh_rate_locked_hbm">120Hz-ൽ ലോക്ക് ചെയ്തിരിക്കുന്നു (HBM)</string>
     <string name="delete_message">തിരഞ്ഞെടുത്ത ഇനം നീക്കം ചെയ്യണോ?</string>
     <string name="add_app">ആപ്ലിക്കേഷൻ ചേർക്കുക</string>
+    <string name="bypass_notification_title">ബൈപാസ് ചാർജിംഗ് ഓൺ</string>
+    <string name="bypass_notification_text">ചാർജറിൽ പ്രവർത്തിക്കുന്നു. ബാറ്ററി %1$d%% ആയി തുടരുന്നു.</string>
+    <string name="bypass_notification_app">%1$s തുറന്നിരിക്കുമ്പോൾ ചാർജറിൽ പ്രവർത്തിക്കുന്നു.</string>
+    <string name="bypass_notification_turn_off">"ഓഫാക്കുക"</string>
 </resources>

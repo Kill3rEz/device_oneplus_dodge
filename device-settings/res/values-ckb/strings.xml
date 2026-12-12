@@ -46,4 +46,5 @@
     <string name="delete_message">ئایا دڵنیایت لە سڕینەوەی دیاریکراوەکان؟</string>
     <string name="on">چالاک</string>
     <string name="off">ناچالاک</string>
+    <string name="bypass_notification_turn_off">ناچالاککردن</string>
 </resources>

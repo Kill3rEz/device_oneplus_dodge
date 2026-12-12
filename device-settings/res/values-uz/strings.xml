@@ -221,4 +221,8 @@
     <string name="refresh_rate_locked_hbm">120 Gs da qulflangan (HBM)</string>
     <string name="delete_message">Tanlangan element olib tashlansinmi?</string>
     <string name="add_app">Ilova qo‘shish</string>
+    <string name="bypass_notification_title">Zaryadlashni chetlab o‘tish yoqilgan</string>
+    <string name="bypass_notification_text">Zaryadlovchida ishlamoqda. Batareya %1$d%% da qoladi.</string>
+    <string name="bypass_notification_app">%1$s ochiq bo‘lganda zaryadlovchida ishlamoqda.</string>
+    <string name="bypass_notification_turn_off">"Faolsizlantirish"</string>
 </resources>

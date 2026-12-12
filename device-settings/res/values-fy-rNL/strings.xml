@@ -19,4 +19,6 @@
     <string name="delete_message">Selektearre item fuortsmite?</string>
     <string name="on">Oan</string>
     <string name="off">Ut</string>
+    <string name="gaming_category_title">Spultsjes</string>
+    <string name="bypass_notification_turn_off">Utskeakelje</string>
 </resources>

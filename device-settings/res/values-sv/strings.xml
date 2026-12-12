@@ -221,4 +221,8 @@
     <string name="hbm_unavailable_pwm_active">PWM är aktiv</string>
     <string name="refresh_rate_locked_hbm">Låst på 120 Hz (HBM)</string>
     <string name="add_app">Lägg till app</string>
+    <string name="bypass_notification_title">Förbikoppling av laddning på</string>
+    <string name="bypass_notification_text">Laddas med laddare. Batteriet står kvar på %1$d%%.</string>
+    <string name="bypass_notification_app">Laddas med laddare medan %1$s är öppen.</string>
+    <string name="bypass_notification_turn_off">"Inaktivera"</string>
 </resources>

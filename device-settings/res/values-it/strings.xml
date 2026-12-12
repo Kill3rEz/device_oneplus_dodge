@@ -221,4 +221,8 @@
     <string name="add_app">Aggiungi applicazione</string>
     <string name="on">Attivo</string>
     <string name="off">Disattivato</string>
+    <string name="bypass_notification_title">Bypass ricarica attivo</string>
+    <string name="bypass_notification_text">In carica. La batteria resta al %1$d%%.</string>
+    <string name="bypass_notification_app">In carica mentre %1$s è aperta.</string>
+    <string name="bypass_notification_turn_off">"Disattiva"</string>
 </resources>

@@ -221,4 +221,8 @@
     <string name="refresh_rate_locked_hbm">ចាក់សោនៅ 120Hz (HBM)</string>
     <string name="delete_message">លុបធាតុដែលបានជ្រើសរើសឬ?</string>
     <string name="add_app">បន្ថែមកម្មវិធី</string>
+    <string name="bypass_notification_title">ការសាកថ្មបើក</string>
+    <string name="bypass_notification_text">កំពុងដំណើរការពេលសាកថ្ម។ ថ្មនៅ %1$d%%។</string>
+    <string name="bypass_notification_app">កំពុងដំណើរការពេលសាកថ្ម ខណៈ %1$s បើក។</string>
+    <string name="bypass_notification_turn_off">"បិទ"</string>
 </resources>

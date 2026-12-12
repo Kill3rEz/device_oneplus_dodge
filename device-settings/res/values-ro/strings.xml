@@ -221,4 +221,8 @@
     <string name="hbm_unavailable_pwm_active">PWM este activ</string>
     <string name="refresh_rate_locked_hbm">Blocat la 120 Hz (HBM)</string>
     <string name="add_app">Adaugă aplicație</string>
+    <string name="bypass_notification_title">Încărcare bypass activată</string>
+    <string name="bypass_notification_text">Se încarcă la încărcător. Bateria rămâne la %1$d%%.</string>
+    <string name="bypass_notification_app">Se încarcă la încărcător cât timp %1$s este deschisă.</string>
+    <string name="bypass_notification_turn_off">"Dezactivează"</string>
 </resources>

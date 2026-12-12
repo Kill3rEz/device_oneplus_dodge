@@ -221,4 +221,8 @@
     <string name="refresh_rate_locked_hbm">በ120Hz ተቆልፏል (HBM)</string>
     <string name="delete_message">የተመረጠው ንጥል ይወገድ?</string>
     <string name="add_app">መተግበሪያ ጨምር</string>
+    <string name="bypass_notification_title">ባይፓስ ኃይል መሙላት በርቷል</string>
+    <string name="bypass_notification_text">በቻርጀር ላይ እየሰራ ነው። ባትሪው በ%1$d%% ይቆያል።</string>
+    <string name="bypass_notification_app">%1$s ክፍት ሆኖ በቻርጀር ላይ እየሰራ ነው።</string>
+    <string name="bypass_notification_turn_off">"አጥፋ"</string>
 </resources>

@@ -221,4 +221,8 @@
     <string name="hbm_unavailable_pwm_active">PWM فعال است</string>
     <string name="refresh_rate_locked_hbm">قفل‌شده روی ۱۲۰ هرتز (HBM)</string>
     <string name="add_app">افزودن برنامه</string>
+    <string name="bypass_notification_title">شارژ بای‌پس روشن</string>
+    <string name="bypass_notification_text">در حال شارژ شدن. باتری روی %1$d%% می‌ماند.</string>
+    <string name="bypass_notification_app">در حال شارژ شدن، در حالی که %1$s باز است.</string>
+    <string name="bypass_notification_turn_off">"خاموش کردن"</string>
 </resources>

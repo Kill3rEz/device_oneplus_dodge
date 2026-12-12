@@ -221,4 +221,8 @@
     <string name="refresh_rate_locked_hbm">120Hz \'ਤੇ ਲਾਕ (HBM)</string>
     <string name="delete_message">ਚੁਣੀ ਆਈਟਮ ਹਟਾਉਣੀ ਹੈ?</string>
     <string name="add_app">ਐਪ ਸ਼ਾਮਲ ਕਰੋ</string>
+    <string name="bypass_notification_title">ਬਾਈਪਾਸ ਚਾਰਜਿੰਗ ਚਾਲੂ</string>
+    <string name="bypass_notification_text">ਚਾਰਜਰ ਤੇ ਚੱਲ ਰਿਹਾ ਹੈ। ਬੈਟਰੀ %1$d%% ਤੇ ਰਹਿੰਦੀ ਹੈ।</string>
+    <string name="bypass_notification_app">%1$s ਖੁੱਲ੍ਹਾ ਹੋਣ ਦੌਰਾਨ ਚਾਰਜਰ ਤੇ ਚੱਲ ਰਿਹਾ ਹੈ।</string>
+    <string name="bypass_notification_turn_off">"ਬੰਦ ਕਰੋ"</string>
 </resources>

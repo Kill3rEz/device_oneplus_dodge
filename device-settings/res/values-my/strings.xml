@@ -221,4 +221,8 @@
     <string name="refresh_rate_locked_hbm">120Hz တွင် သော့ခတ်ထား (HBM)</string>
     <string name="delete_message">ရွေးထားသော အရာကို ဖယ်ရှားမလား?</string>
     <string name="add_app">အက်ပ် ထည့်ရန်</string>
+    <string name="bypass_notification_title">Bypass charging ဖွင့်ရန်</string>
+    <string name="bypass_notification_text">အားသွင်းနေသည်။ ဘက်ထရီသည် %1$d%% တွင် ရှိနေသည်။</string>
+    <string name="bypass_notification_app">%1$s ဖွင့်ထားစဉ် အားသွင်းနေသည်။</string>
+    <string name="bypass_notification_turn_off">"ပိတ်ရန်"</string>
 </resources>

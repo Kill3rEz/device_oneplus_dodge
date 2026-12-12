@@ -221,4 +221,8 @@
     <string name="hbm_unavailable_pwm_active">PWM đang hoạt động</string>
     <string name="refresh_rate_locked_hbm">Khóa ở 120 Hz (HBM)</string>
     <string name="add_app">Thêm ứng dụng</string>
+    <string name="bypass_notification_title">Bật sạc bỏ qua</string>
+    <string name="bypass_notification_text">Đang sạc. Pin giữ ở mức %1$d%%.</string>
+    <string name="bypass_notification_app">Đang sạc khi %1$s đang mở.</string>
+    <string name="bypass_notification_turn_off">"Tắt"</string>
 </resources>

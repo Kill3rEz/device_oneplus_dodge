@@ -42,4 +42,5 @@
     <string name="delete_message">Vil du fjerna det valde elementet?</string>
     <string name="on">På</string>
     <string name="off">Av</string>
+    <string name="bypass_notification_turn_off">Slå av</string>
 </resources>

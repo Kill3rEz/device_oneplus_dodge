@@ -221,4 +221,8 @@
     <string name="hbm_unavailable_pwm_active">PWM aktif</string>
     <string name="refresh_rate_locked_hbm">Terkunci pada 120Hz (HBM)</string>
     <string name="add_app">Tambahkan Aplikasi</string>
+    <string name="bypass_notification_title">Bypass charging aktif</string>
+    <string name="bypass_notification_text">Sedang diisi daya. Baterai tetap di %1$d%%.</string>
+    <string name="bypass_notification_app">Sedang diisi daya saat %1$s terbuka.</string>
+    <string name="bypass_notification_turn_off">"Nonaktifkan"</string>
 </resources>

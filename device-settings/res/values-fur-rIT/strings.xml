@@ -37,4 +37,5 @@
     <string name="ltpo_fixed">Fis</string>
     <string name="delete">Elimine</string>
     <string name="delete_message">Gjavâ l\'element selezionât?</string>
+    <string name="bypass_notification_turn_off">Disative</string>
 </resources>

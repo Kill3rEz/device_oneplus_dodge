@@ -221,4 +221,8 @@
     <string name="hbm_unavailable_pwm_active">PWM is aktief</string>
     <string name="refresh_rate_locked_hbm">Gesluit op 120 Hz (HBM)</string>
     <string name="add_app">Voeg program by</string>
+    <string name="bypass_notification_title">Omseilladding aan</string>
+    <string name="bypass_notification_text">Laai op die laaier. Die battery bly by %1$d%%.</string>
+    <string name="bypass_notification_app">Loop op die laaier terwyl %1$s oop is.</string>
+    <string name="bypass_notification_turn_off">"Skakel af"</string>
 </resources>

@@ -221,4 +221,8 @@
     <string name="hbm_unavailable_pwm_active">PWM সক্রিয়</string>
     <string name="refresh_rate_locked_hbm">120Hz-এ লক করা (HBM)</string>
     <string name="add_app">অ্যাপ যোগ করুন</string>
+    <string name="bypass_notification_title">বাইপাস চার্জিং চালু</string>
+    <string name="bypass_notification_text">চার্জারে চলছে। ব্যাটারি %1$d%% এ আছে।</string>
+    <string name="bypass_notification_app">%1$s খোলা থাকাকালে চার্জারে চলছে।</string>
+    <string name="bypass_notification_turn_off">"বন্ধ করুন"</string>
 </resources>

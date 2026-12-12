@@ -40,4 +40,6 @@
     <string name="delete_message">تاللىغان تۈرنى چىقىرىۋېتەمدۇ؟</string>
     <string name="on">ئوچۇق</string>
     <string name="off">تاقاق</string>
+    <string name="gaming_category_title">ئويۇن</string>
+    <string name="bypass_notification_turn_off">تاقا</string>
 </resources>

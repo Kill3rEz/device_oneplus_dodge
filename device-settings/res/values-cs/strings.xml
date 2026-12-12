@@ -221,4 +221,8 @@
     <string name="hbm_unavailable_pwm_active">PWM je aktivní</string>
     <string name="refresh_rate_locked_hbm">Uzamčeno na 120 Hz (HBM)</string>
     <string name="add_app">Přidat aplikaci</string>
+    <string name="bypass_notification_title">Obcházení nabíjení zapnuto</string>
+    <string name="bypass_notification_text">Nabíjí se. Baterie zůstává na %1$d %%.</string>
+    <string name="bypass_notification_app">Nabíjí se, zatímco je otevřeno %1$s.</string>
+    <string name="bypass_notification_turn_off">"Vypnout"</string>
 </resources>

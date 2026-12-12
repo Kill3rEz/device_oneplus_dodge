@@ -221,4 +221,8 @@
     <string name="refresh_rate_locked_hbm">Fiksēts uz 120 Hz (HBM)</string>
     <string name="delete_message">Noņemt atlasīto vienumu?</string>
     <string name="add_app">Pievienot lietotni</string>
+    <string name="bypass_notification_title">Uzlāde ar apiešanu ieslēgta</string>
+    <string name="bypass_notification_text">Darbojas uz lādētāja. Akumulators paliek %1$d%%.</string>
+    <string name="bypass_notification_app">Darbojas uz lādētāja, kamēr %1$s ir atvērta.</string>
+    <string name="bypass_notification_turn_off">"Izslēgt"</string>
 </resources>

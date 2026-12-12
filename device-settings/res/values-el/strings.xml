@@ -221,4 +221,8 @@
     <string name="hbm_unavailable_pwm_active">Το PWM είναι ενεργό</string>
     <string name="refresh_rate_locked_hbm">Κλειδωμένο στα 120Hz (HBM)</string>
     <string name="add_app">Προσθήκη εφαρμογής</string>
+    <string name="bypass_notification_title">Παράκαμψη φόρτισης ενεργή</string>
+    <string name="bypass_notification_text">Φόρτιση σε εξέλιξη. Η μπαταρία παραμένει στο %1$d%%.</string>
+    <string name="bypass_notification_app">Φόρτιση ενώ είναι ανοιχτό το %1$s.</string>
+    <string name="bypass_notification_turn_off">"Απενεργοποίηση"</string>
 </resources>

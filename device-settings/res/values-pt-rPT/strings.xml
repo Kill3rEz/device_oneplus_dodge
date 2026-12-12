@@ -220,4 +220,8 @@
     <string name="hbm_unavailable_pwm_active">PWM ativo</string>
     <string name="refresh_rate_locked_hbm">Travado em 120 Hz (HBM)</string>
     <string name="add_app">Adicionar aplicativo</string>
+    <string name="bypass_notification_title">Bypass de carregamento ativado</string>
+    <string name="bypass_notification_text">A carregar na tomada. A bateria permanece em %1$d%%.</string>
+    <string name="bypass_notification_app">A carregar na tomada enquanto %1$s está aberto.</string>
+    <string name="bypass_notification_turn_off">"Desativar"</string>
 </resources>

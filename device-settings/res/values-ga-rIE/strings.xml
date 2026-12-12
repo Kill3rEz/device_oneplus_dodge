@@ -41,4 +41,5 @@
     <string name="delete_message">An bhfuil fonn ort an mhír roghnaithe a bhaint?</string>
     <string name="on">Ar</string>
     <string name="off">As</string>
+    <string name="bypass_notification_turn_off">Múch</string>
 </resources>
