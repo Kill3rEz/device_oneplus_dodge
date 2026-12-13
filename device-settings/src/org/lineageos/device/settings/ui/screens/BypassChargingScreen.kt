@@ -88,14 +88,14 @@ fun BypassChargingScreen(contentPadding: PaddingValues) {
                     title = stringResource(R.string.bypass_charging_target_title),
                     value = target,
                     onValueChange = { value ->
-                        if (value in Constants.BYPASS_TARGET_MIN..Constants.BYPASS_TARGET_MAX) {
+                        if (value in controller.targetMin..controller.targetMax) {
                             controller.bypassChargingTarget = value
                             target = value
                         }
                     },
-                    min = Constants.BYPASS_TARGET_MIN,
-                    max = Constants.BYPASS_TARGET_MAX,
-                    defaultValue = Constants.BYPASS_TARGET_DEFAULT,
+                    min = controller.targetMin,
+                    max = controller.targetMax,
+                    defaultValue = controller.targetDefault,
                     formatValue = { "$it%" },
                 )
             }

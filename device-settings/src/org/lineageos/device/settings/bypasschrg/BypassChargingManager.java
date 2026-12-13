@@ -77,13 +77,23 @@ public class BypassChargingManager extends Service {
             @Override
             public void onChange(boolean selfChange) {
                 if (sInstance == BypassChargingManager.this) {
-                    handleStateChanged();
+                    BypassChargingController.getInstance(BypassChargingManager.this)
+                            .onFrameworkChanged();
                 }
             }
         };
         getContentResolver().registerContentObserver(
                 Settings.Global.getUriFor(BypassChargingController.KEY_FRAMEWORK_STATE),
                 false, mFrameworkStateObserver);
+        getContentResolver().registerContentObserver(
+                Settings.Global.getUriFor(BypassChargingController.KEY_FRAMEWORK_EXTERNAL),
+                false, mFrameworkStateObserver);
+        getContentResolver().registerContentObserver(
+                Settings.System.getUriFor(BypassChargingController.KEY_FRAMEWORK_ENABLED),
+                false, mFrameworkStateObserver, UserHandle.USER_ALL);
+        getContentResolver().registerContentObserver(
+                Settings.System.getUriFor(BypassChargingController.KEY_FRAMEWORK_LEVEL),
+                false, mFrameworkStateObserver, UserHandle.USER_ALL);
         if (Constants.DEBUG) Log.i(TAG, "Created");
     }
 

@@ -12,6 +12,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.BatteryManager;
+import android.os.UserHandle;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.Log;
@@ -30,7 +31,12 @@ public class BypassChargingController {
     private static final String BYPASS_DISABLED = "1";
     private static final String KEY_BATTERY_LEVEL = "current_battery_level";
     private static final String KEY_FRAMEWORK_SUPPORTED = "rr_bypass_charge_supported";
-    private static final String KEY_FRAMEWORK_EXTERNAL = "rr_bypass_charge_external";
+    static final String KEY_FRAMEWORK_EXTERNAL = "rr_bypass_charge_external";
+    static final String KEY_FRAMEWORK_ENABLED = "rr_bypass_charge_enabled";
+    static final String KEY_FRAMEWORK_LEVEL = "rr_bypass_charge_level";
+    private static final int FRAMEWORK_LEVEL_MIN = 50;
+    private static final int FRAMEWORK_LEVEL_MAX = 95;
+    private static final int FRAMEWORK_LEVEL_DEFAULT = 80;
     static final String KEY_FRAMEWORK_STATE = "rr_bypass_charge_state";
 
     private int mBatteryLevel;
@@ -41,6 +47,7 @@ public class BypassChargingController {
 
     // Transient app-specific state (not persisted)
     private String mActiveApp = null;
+    private volatile boolean mExternalRequested;
 
     public static final class BypassState {
         public final int globalStatus;     // BYPASS_OFF / WAITING / ON
@@ -111,12 +118,13 @@ public class BypassChargingController {
 
     // ===== Hardware control =====
 
-    private boolean isFrameworkManaged() {
+    public boolean isFrameworkManaged() {
         return Settings.Global.getInt(mContext.getContentResolver(),
                 KEY_FRAMEWORK_SUPPORTED, 0) == 1;
     }
 
     private boolean requestFrameworkBypass(boolean bypass) {
+        mExternalRequested = bypass;
         final int value = bypass ? 1 : 0;
         try {
             if (Settings.Global.getInt(mContext.getContentResolver(),
@@ -129,6 +137,25 @@ public class BypassChargingController {
             Log.e(TAG, "Failed to pass the bypass request to the framework", e);
             return false;
         }
+    }
+
+    private int frameworkInt(String key, int def) {
+        return Settings.System.getIntForUser(mContext.getContentResolver(), key, def,
+                UserHandle.USER_CURRENT);
+    }
+
+    private void putFrameworkInt(String key, int value) {
+        Settings.System.putIntForUser(mContext.getContentResolver(), key, value,
+                UserHandle.USER_CURRENT);
+    }
+
+    private boolean isFrameworkEnabled() {
+        return frameworkInt(KEY_FRAMEWORK_ENABLED, 0) != 0;
+    }
+
+    private void syncAppRequest() {
+        requestFrameworkBypass(mActiveApp != null && !isFrameworkEnabled()
+                && getCurrentBatteryLevel() >= getBypassChargingTarget());
     }
 
     private boolean enableHardwareBypass() {
@@ -173,8 +200,7 @@ public class BypassChargingController {
     public boolean isBypassActive() {
         if (isFrameworkManaged()) {
             return isPlugged()
-                    && Settings.Global.getInt(mContext.getContentResolver(),
-                            KEY_FRAMEWORK_EXTERNAL, 0) == 1
+                    && (mExternalRequested || isFrameworkEnabled())
                     && Settings.Global.getInt(mContext.getContentResolver(),
                             KEY_FRAMEWORK_STATE, 0) != 0;
         }
@@ -200,6 +226,13 @@ public class BypassChargingController {
             if (isValidLevel(level)) {
                 mBatteryLevel = level;
                 saveCurrentBatteryLevel(level);
+            }
+
+            if (isFrameworkManaged()) {
+                adoptLocalState();
+                syncAppRequest();
+                notifyStateChanged();
+                return;
             }
 
             int status = getBypassChargingStatus();
@@ -252,6 +285,13 @@ public class BypassChargingController {
 
     public boolean enableBypassCharging() {
         synchronized (mLock) {
+            if (isFrameworkManaged()) {
+                mActiveApp = null;
+                putFrameworkInt(KEY_FRAMEWORK_ENABLED, 1);
+                syncAppRequest();
+                notifyStateChanged();
+                return true;
+            }
             int current = getCurrentBatteryLevel();
             if (!isValidLevel(current)) {
                 Log.w(TAG, "Invalid battery level: " + current);
@@ -282,6 +322,13 @@ public class BypassChargingController {
 
     public boolean disableBypassCharging() {
         synchronized (mLock) {
+            if (isFrameworkManaged()) {
+                putFrameworkInt(KEY_FRAMEWORK_ENABLED, 0);
+                mActiveApp = null;
+                syncAppRequest();
+                notifyStateChanged();
+                return true;
+            }
             disableHardwareBypass();
             mActiveApp = null;
             saveBypassChargingStatus(Constants.BYPASS_OFF);
@@ -341,6 +388,12 @@ public class BypassChargingController {
                 saveCurrentBatteryLevel(level);
             }
 
+            if (isFrameworkManaged()) {
+                syncAppRequest();
+                notifyStateChanged();
+                return;
+            }
+
             int status = getBypassChargingStatus();
             int target = getBypassChargingTarget();
 
@@ -389,13 +442,20 @@ public class BypassChargingController {
 
     public void setBypassChargingTarget(int target) {
         synchronized (mLock) {
-            if (target < Constants.BYPASS_TARGET_MIN || target > Constants.BYPASS_TARGET_MAX) {
+            if (target < getTargetMin() || target > getTargetMax()) {
                 Log.w(TAG, "Invalid target: " + target);
                 return;
             }
 
             int old = getBypassChargingTarget();
             if (old == target) return;
+
+            if (isFrameworkManaged()) {
+                putFrameworkInt(KEY_FRAMEWORK_LEVEL, target);
+                syncAppRequest();
+                notifyStateChanged();
+                return;
+            }
 
             saveBypassChargingTarget(target);
             int status = getBypassChargingStatus();
@@ -414,6 +474,30 @@ public class BypassChargingController {
 
             notifyStateChanged();
         }
+    }
+
+    public void onFrameworkChanged() {
+        synchronized (mLock) {
+            if (isFrameworkManaged()) {
+                if (mExternalRequested && Settings.Global.getInt(mContext.getContentResolver(),
+                        KEY_FRAMEWORK_EXTERNAL, 0) == 0) {
+                    mExternalRequested = false;
+                    mActiveApp = null;
+                }
+                syncAppRequest();
+            }
+            notifyStateChanged();
+        }
+    }
+
+    private void adoptLocalState() {
+        if (getLocalStatus() == Constants.BYPASS_OFF) {
+            return;
+        }
+        putFrameworkInt(KEY_FRAMEWORK_LEVEL,
+                Math.max(FRAMEWORK_LEVEL_MIN, Math.min(FRAMEWORK_LEVEL_MAX, getLocalTarget())));
+        putFrameworkInt(KEY_FRAMEWORK_ENABLED, 1);
+        saveBypassChargingStatus(Constants.BYPASS_OFF);
     }
 
     // ===== State snapshot =====
@@ -439,6 +523,17 @@ public class BypassChargingController {
     }
 
     public int getBypassChargingStatus() {
+        if (isFrameworkManaged()) {
+            if (!isFrameworkEnabled()) {
+                return Constants.BYPASS_OFF;
+            }
+            return Settings.Global.getInt(mContext.getContentResolver(), KEY_FRAMEWORK_STATE, 0)
+                    != 0 ? Constants.BYPASS_ON : Constants.BYPASS_WAITING;
+        }
+        return getLocalStatus();
+    }
+
+    private int getLocalStatus() {
         return PreferenceManager.getDefaultSharedPreferences(mContext)
                 .getInt(Constants.KEY_BYPASS_CHARGING, Constants.BYPASS_OFF);
     }
@@ -451,6 +546,26 @@ public class BypassChargingController {
     }
 
     public int getBypassChargingTarget() {
+        if (isFrameworkManaged()) {
+            return Math.max(FRAMEWORK_LEVEL_MIN, Math.min(FRAMEWORK_LEVEL_MAX,
+                    frameworkInt(KEY_FRAMEWORK_LEVEL, FRAMEWORK_LEVEL_DEFAULT)));
+        }
+        return getLocalTarget();
+    }
+
+    public int getTargetMin() {
+        return isFrameworkManaged() ? FRAMEWORK_LEVEL_MIN : Constants.BYPASS_TARGET_MIN;
+    }
+
+    public int getTargetMax() {
+        return isFrameworkManaged() ? FRAMEWORK_LEVEL_MAX : Constants.BYPASS_TARGET_MAX;
+    }
+
+    public int getTargetDefault() {
+        return isFrameworkManaged() ? FRAMEWORK_LEVEL_DEFAULT : Constants.BYPASS_TARGET_DEFAULT;
+    }
+
+    private int getLocalTarget() {
         int target = PreferenceManager.getDefaultSharedPreferences(mContext)
                 .getInt(Constants.KEY_BYPASS_CHARGING_TARGET, Constants.BYPASS_TARGET_DEFAULT);
         if (target < Constants.BYPASS_TARGET_MIN || target > Constants.BYPASS_TARGET_MAX) {

@@ -13,9 +13,11 @@ package org.lineageos.device.settings;
 
 import android.app.Service;
 import android.content.BroadcastReceiver;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.PackageManager;
 import android.os.IBinder;
 import android.text.TextUtils;
 import android.util.Log;
@@ -25,6 +27,7 @@ import androidx.preference.PreferenceManager;
 
 import org.lineageos.device.settings.bypasschrg.BypassChargingController;
 import org.lineageos.device.settings.bypasschrg.BypassChargingManager;
+import org.lineageos.device.settings.bypasschrg.BypassChargingTile;
 import org.lineageos.device.settings.display.AodBrightnessController;
 import org.lineageos.device.settings.display.DisplayModeController;
 import org.lineageos.device.settings.display.HbmController;
@@ -113,9 +116,20 @@ public class DeviceSettingsService extends Service {
             // survive an app crash), so sync the hardware with the persisted state first
             controller.reconcileHardwareState();
             BypassChargingManager.notifyStateChanged(this, controller.getState());
+            showBypassTile(!controller.isFrameworkManaged());
             if (Constants.DEBUG) Log.i(TAG, "BypassCharging initialized");
         } catch (Exception e) {
             Log.e(TAG, "Failed to initialize BypassCharging", e);
+        }
+    }
+
+    private void showBypassTile(boolean show) {
+        final ComponentName tile = new ComponentName(this, BypassChargingTile.class);
+        final int state = show ? PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+                : PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+        final PackageManager pm = getPackageManager();
+        if (pm.getComponentEnabledSetting(tile) != state) {
+            pm.setComponentEnabledSetting(tile, state, PackageManager.DONT_KILL_APP);
         }
     }
 
