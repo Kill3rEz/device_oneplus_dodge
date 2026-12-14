@@ -1,0 +1,5 @@
+# RR's shared sm8750 sepolicy declares this attribute and exempts it from the
+# xDSP and offline camera neverallows; opluscamera_app.te puts the camera app on
+# it. The sm8750 sepolicy used here exempts the opluscamera_app type directly,
+# so the attribute only has to exist.
+attribute vendor_oplus_camera;
