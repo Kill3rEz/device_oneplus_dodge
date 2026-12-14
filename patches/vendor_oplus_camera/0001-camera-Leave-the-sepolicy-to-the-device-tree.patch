@@ -1,0 +1,29 @@
+From 8760a5250a35f8c01680a5ba476c5fa860393c18 Mon Sep 17 00:00:00 2001
+From: Kill3rEz <98993017+Kill3rEz@users.noreply.github.com>
+Date: Mon, 14 Dec 2026 13:03:04 +0100
+Subject: [PATCH] camera: Leave the sepolicy to the device tree
+
+The dodge device tree (ResurrectedRemix rr-17.0) compiles the camera's
+public, private and vendor rules itself, in an updated copy that also
+covers platform_app_36. Including SEPolicy.mk as well declares every
+camera type twice.
+---
+ opluscamera.mk | 3 ---
+ 1 file changed, 3 deletions(-)
+
+diff --git a/opluscamera.mk b/opluscamera.mk
+index 07f2d43..28247f5 100644
+--- a/opluscamera.mk
++++ b/opluscamera.mk
+@@ -93,8 +93,5 @@ PRODUCT_PACKAGES += \
+     OplusAiConfigOverlayCommon \
+     OplusCameraBigBallConfigOverlay
+ 
+-# SEpolicy
+-include vendor/oplus/camera/sepolicy/SEPolicy.mk
+-
+ # Inherit from camera-vendor.mk
+ $(call inherit-product, vendor/oplus/camera/camera/camera-vendor.mk)
+-- 
+2.53.0
+
