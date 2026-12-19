@@ -1,0 +1,25 @@
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+// BCR (Basic Call Recorder) by Andrew Gunnerson, GPL-3.0, shipped unmodified.
+// Source and version: see README.md in this directory.
+//
+
+android_app_import {
+    name: "BCR",
+    apk: "BCR.apk",
+    presigned: true,
+    privileged: true,
+    system_ext_specific: true,
+    dex_preopt: {
+        enabled: false,
+    },
+    required: ["privapp-permissions-com.chiller3.bcr.xml"],
+}
+
+prebuilt_etc {
+    name: "privapp-permissions-com.chiller3.bcr.xml",
+    src: "privapp-permissions-com.chiller3.bcr.xml",
+    sub_dir: "permissions",
+    system_ext_specific: true,
+}

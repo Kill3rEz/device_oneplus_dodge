@@ -28,6 +28,10 @@ $(call soong_config_set_bool,libaudiohal,zero_effect_buffers,true)
 TARGET_SCREEN_HEIGHT := 3168
 TARGET_SCREEN_WIDTH := 1440
 
+# Call recording
+PRODUCT_PACKAGES += \
+    BCR
+
 # Display
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/display/displayconfig.xml:$(TARGET_COPY_OUT_VENDOR)/etc/displayconfig/display_id_4630946756802996883.xml
