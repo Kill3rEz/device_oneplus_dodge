@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Unofficial dodge builds: the first-boot "What's new" page reads the changelog next to
+         the OTA feed in Kill3rEz/penguinos-dodge-ota, not the official builds' one -->
+    <string name="whats_new_server_url" translatable="false">https://raw.githubusercontent.com/Kill3rEz/penguinos-dodge-ota/main/whatsnew/{device}.json</string>
+</resources>
