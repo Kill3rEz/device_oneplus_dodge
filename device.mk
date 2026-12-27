@@ -20,8 +20,16 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/audio/audio_policy_volumes.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_volumes.xml \
     $(LOCAL_PATH)/configs/audio/default_volume_tables.xml:$(TARGET_COPY_OUT_VENDOR)/etc/default_volume_tables.xml
 
-# The QTI volume listener sits idle on fast-track sessions, so libaudiohal must
-# hand out cleared AIDL effect buffers or stale heap audio reaches the speaker.
+PRODUCT_PRODUCT_PROPERTIES += \
+    ro.audio.spatializer_channel_count_param=0x100100ba \
+    ro.oplus.audio.dolby_multi_config=true \
+    ro.oplus.audio.effect.speaker_geq=true \
+    ro.oplus.audio.effect.type=audiox_merge \
+    ro.oplus.audio.voice_isolation=true
+
+# An idle effect on a session with only fast tracks never gets its input buffer
+# written, so libaudiohal must hand out cleared AIDL effect buffers or stale heap
+# audio reaches the speaker.
 $(call soong_config_set_bool,libaudiohal,zero_effect_buffers,true)
 
 # Boot animation
