@@ -21,9 +21,10 @@ import android.util.Log;
  * O-Haptics, ported from OxygenOS.
  *
  * <p>The touch style and the two stepless intensities are system properties read
- * by the vibrator HAL's dodge effect library (vibrator/effect/effect.cpp). The
- * intensity units are the stock ones: 2400 is full drive, the sliders move in
- * steps of 100 like stock's StepLessVibrationUtils.
+ * by the vibrator HAL's dodge effect library (vibrator/effect/effect.cpp) on every
+ * effect. The intensity units are the stock ones: 2400 is full drive, the sliders
+ * move in steps of 100 like stock's StepLessVibrationUtils. The default strengths
+ * leave the HAL's own magnitudes unchanged.
  */
 public final class OHapticsController {
     private static final String TAG = "OHapticsController";
@@ -33,12 +34,15 @@ public final class OHapticsController {
     public static final String PROP_VIB_STRENGTH = "persist.sys.haptic_vib_strength";
 
     /** Stock def_style waveforms, the OxygenOS default. */
-    public static final String STYLE_CRISP = "crisp";
+    public static final String STYLE_OP13_CRISP = "op13crisp";
     /** Stock soft_style waveforms. */
-    public static final String STYLE_GENTLE = "gentle";
+    public static final String STYLE_OP13_GENTLE = "op13gentle";
+    /** YAAP tables, not the stock waveforms. */
+    public static final String STYLE_YAAP_CRISP = "crisp";
+    public static final String STYLE_YAAP_GENTLE = "gentle";
     /** Built-in RichTap tables. */
     public static final String STYLE_RICHTAP = "richtap";
-    public static final String STYLE_DEFAULT = STYLE_CRISP;
+    public static final String STYLE_DEFAULT = STYLE_OP13_CRISP;
 
     public static final int STRENGTH_STEP = 100;
     public static final int STRENGTH_MAX = 2400;
@@ -73,20 +77,20 @@ public final class OHapticsController {
 
     // ===== Touch style =====
 
-    /** Maps current and pre-O-Haptics profile names onto the three styles. */
+    /** Resolves a profile name the way the effect library does. */
     public static String normalizeStyle(String style) {
         if (style == null) return STYLE_DEFAULT;
         switch (style) {
             case STYLE_RICHTAP:
-                return STYLE_RICHTAP;
-            case STYLE_GENTLE:
-            case "soft":
-            case "op13gentle":
+            case STYLE_YAAP_CRISP:
+            case STYLE_YAAP_GENTLE:
+            case STYLE_OP13_GENTLE:
+                return style;
             case "op13soft":
-                return STYLE_GENTLE;
+                return STYLE_OP13_GENTLE;
             default:
-                // crisp, op13crisp, op13def
-                return STYLE_CRISP;
+                // op13crisp, op13def
+                return STYLE_OP13_CRISP;
         }
     }
 
@@ -98,7 +102,7 @@ public final class OHapticsController {
         SystemProperties.set(PROP_PROFILE, normalizeStyle(style));
     }
 
-    /** Rewrites profile names from older builds (op13crisp etc.) once at boot. */
+    /** Rewrites the profile names of older builds (op13def, op13soft) once at boot. */
     public static void migrateLegacyProfile() {
         String current = SystemProperties.get(PROP_PROFILE, "");
         if (TextUtils.isEmpty(current)) return;
@@ -153,12 +157,23 @@ public final class OHapticsController {
     // ===== System toggles =====
 
     public boolean isSystemHapticsEnabled() {
-        return Settings.System.getInt(resolver(), Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) != 0;
+        return Settings.System.getInt(resolver(), Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) != 0
+                && !isTouchIntensityOff();
     }
 
     public void setSystemHapticsEnabled(boolean enabled) {
+        if (enabled && isTouchIntensityOff()) {
+            // Turned off from Vibration & haptics, which the switch alone does not undo.
+            Settings.System.putInt(resolver(), Settings.System.HAPTIC_FEEDBACK_INTENSITY,
+                    mVibrator.getDefaultVibrationIntensity(VibrationAttributes.USAGE_TOUCH));
+        }
         Settings.System.putInt(resolver(), Settings.System.HAPTIC_FEEDBACK_ENABLED,
                 enabled ? 1 : 0);
+    }
+
+    private boolean isTouchIntensityOff() {
+        return Settings.System.getInt(resolver(), Settings.System.HAPTIC_FEEDBACK_INTENSITY,
+                Vibrator.VIBRATION_INTENSITY_MEDIUM) == Vibrator.VIBRATION_INTENSITY_OFF;
     }
 
     public boolean isKeyboardHapticsEnabled() {

@@ -470,4 +470,7 @@
 
     <!-- Whether to intercept inputs on screen off. -->
     <bool name="config_enableKeyHandler">true</bool>
+
+    <!-- Lets the keyboard vibration be turned off on its own (O-Haptics > Keypresses). -->
+    <bool name="config_keyboardVibrationSettingsSupported">true</bool>
 </resources>

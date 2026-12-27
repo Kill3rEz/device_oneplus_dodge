@@ -41,6 +41,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.android.axion.compose.preferences.LocalPreferencePosition
 import com.android.axion.compose.preferences.PreferenceGroup
@@ -54,10 +55,37 @@ import org.lineageos.device.settings.ui.SettingsScroll
 
 private class HapticStyle(val value: String, @StringRes val label: Int, @DrawableRes val icon: Int)
 
-private val STYLES = listOf(
-    HapticStyle("crisp", R.string.haptic_style_crisp, R.drawable.ic_haptic_crisp),
-    HapticStyle("gentle", R.string.haptic_style_gentle, R.drawable.ic_haptic_gentle),
-    HapticStyle("richtap", R.string.haptic_style_richtap, R.drawable.ic_haptic_richtap),
+/** One list per row of the picker; same order as R.array.haptic_style_values. */
+private val STYLE_ROWS = listOf(
+    listOf(
+        HapticStyle(
+            OHapticsController.STYLE_OP13_CRISP,
+            R.string.haptic_style_op13_crisp,
+            R.drawable.ic_haptic_crisp,
+        ),
+        HapticStyle(
+            OHapticsController.STYLE_OP13_GENTLE,
+            R.string.haptic_style_op13_gentle,
+            R.drawable.ic_haptic_gentle,
+        ),
+    ),
+    listOf(
+        HapticStyle(
+            OHapticsController.STYLE_YAAP_GENTLE,
+            R.string.haptic_style_yaap_gentle,
+            R.drawable.ic_haptic_gentle,
+        ),
+        HapticStyle(
+            OHapticsController.STYLE_YAAP_CRISP,
+            R.string.haptic_style_yaap_crisp,
+            R.drawable.ic_haptic_crisp,
+        ),
+        HapticStyle(
+            OHapticsController.STYLE_RICHTAP,
+            R.string.haptic_style_richtap,
+            R.drawable.ic_haptic_richtap,
+        ),
+    ),
 )
 
 /** O-Haptics page, laid out like the OxygenOS Haptics page. */
@@ -235,16 +263,31 @@ private fun StrengthSlider(
     }
 }
 
-/** Crisp / Gentle / RichTap tiles; the selected one turns into a light pill. */
+/** The style tiles; the selected one turns into a light pill. */
 @Composable
 private fun StylePicker(selected: String, enabled: Boolean, onSelect: (String) -> Unit) {
+    Column(
+        modifier = Modifier.alpha(if (enabled) 1f else 0.38f),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        for (row in STYLE_ROWS) {
+            StyleRow(row, selected, enabled, onSelect)
+        }
+    }
+}
+
+@Composable
+private fun StyleRow(
+    styles: List<HapticStyle>,
+    selected: String,
+    enabled: Boolean,
+    onSelect: (String) -> Unit,
+) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .alpha(if (enabled) 1f else 0.38f),
+        modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        for (style in STYLES) {
+        for (style in styles) {
             val isSelected = style.value == selected
             val corner by animateDpAsState(if (isSelected) 28.dp else 12.dp, label = "corner")
             val container by animateColorAsState(
@@ -287,6 +330,7 @@ private fun StylePicker(selected: String, enabled: Boolean, onSelect: (String) -
                     text = stringResource(style.label),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 8.dp),
                 )
             }
