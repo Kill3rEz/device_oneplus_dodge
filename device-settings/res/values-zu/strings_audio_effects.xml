@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">Sula konke</string>
+    <string name="app_profiles_default">Okuzenzakalelayo</string>
+    <string name="audio_effects_mode_off">Valiwe</string>
+    <string name="calls_title">Amakholi</string>
+    <string name="dolby_device_bluetooth">Bluetooth</string>
+    <string name="dolby_device_other">Okunye</string>
+    <string name="dolby_device_speaker">Isipikha</string>
+    <string name="dolby_device_usb">Umsindo we-USB</string>
+    <string name="dolby_device_wired">Ama-headphone entambo</string>
+    <string name="dolby_eq_preset_title">Ukusetha ngaphambilini</string>
+    <string name="dolby_eq_title">I-Equalizer</string>
+    <string name="dolby_headphones_title">Ama-headphone</string>
+    <string name="dolby_ieq_off">Valiwe</string>
+    <string name="dolby_level_off">Valiwe</string>
+    <string name="dolby_preset_classical">I-Classic</string>
+    <string name="dolby_preset_flat">Okuphansi</string>
+    <string name="dolby_preset_jazz">I-Jazz</string>
+    <string name="dolby_preset_pop">I-Pop</string>
+    <string name="dolby_preset_rock">I-Rock</string>
+    <string name="dolby_presets_delete_confirm">Susa</string>
+    <string name="dolby_profile_music">Umculo</string>
+    <string name="dolby_profile_voice">Izwi</string>
+    <string name="dolby_profile_work">Umsebenzi</string>
+    <string name="dolby_sound_title">Umsindo</string>
+    <string name="dolby_status_engine">Injini</string>
+    <string name="dolby_tile_headphones">Ama-headphone</string>
+    <string name="dolby_tile_speaker">Isipikha</string>
+</resources>

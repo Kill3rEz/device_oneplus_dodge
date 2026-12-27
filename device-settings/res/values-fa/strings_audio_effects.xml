@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">پاک کردن همه</string>
+    <string name="app_profiles_default">پیش‌فرض</string>
+    <string name="audio_effects_mode_off">خاموش</string>
+    <string name="calls_title">تماس‌ها</string>
+    <string name="dolby_device_bluetooth">بلوتوث</string>
+    <string name="dolby_device_other">غیره</string>
+    <string name="dolby_device_speaker">بلندگو</string>
+    <string name="dolby_device_usb">‏بلندگوی USB</string>
+    <string name="dolby_device_wired">هدفون سیمی</string>
+    <string name="dolby_eq_preset_title">پیش‌تنظیم</string>
+    <string name="dolby_eq_title">میزان‌گر</string>
+    <string name="dolby_headphones_title">هدفون</string>
+    <string name="dolby_ieq_off">خاموش</string>
+    <string name="dolby_level_off">خاموش</string>
+    <string name="dolby_preset_classical">قدیمی</string>
+    <string name="dolby_preset_flat">یک‌نواخت</string>
+    <string name="dolby_preset_jazz">جاز</string>
+    <string name="dolby_preset_pop">پاپ</string>
+    <string name="dolby_preset_rock">راک</string>
+    <string name="dolby_presets_delete_confirm">حذف</string>
+    <string name="dolby_profile_music">موسیقی</string>
+    <string name="dolby_profile_voice">صوتی</string>
+    <string name="dolby_profile_work">محل کار</string>
+    <string name="dolby_sound_title">صدا</string>
+    <string name="dolby_status_engine">موتور</string>
+    <string name="dolby_tile_headphones">هدفون</string>
+    <string name="dolby_tile_speaker">بلندگو</string>
+</resources>

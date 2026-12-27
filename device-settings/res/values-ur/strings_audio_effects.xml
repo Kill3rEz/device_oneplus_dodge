@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">سبھی کو صاف کریں</string>
+    <string name="app_profiles_default">ڈیفالٹ</string>
+    <string name="audio_effects_mode_off">آف ہے</string>
+    <string name="calls_title">کالز</string>
+    <string name="dolby_device_bluetooth">بلوٹوتھ</string>
+    <string name="dolby_device_other">دیگر</string>
+    <string name="dolby_device_speaker">اسپیکر</string>
+    <string name="dolby_device_usb">‏‫USB آڈیو</string>
+    <string name="dolby_device_wired">تار والے ہیڈ فونز</string>
+    <string name="dolby_eq_preset_title">پہلے سے ترتیب شدہ</string>
+    <string name="dolby_eq_title">ایکولائزر</string>
+    <string name="dolby_headphones_title">ہیڈ فونز</string>
+    <string name="dolby_ieq_off">آف ہے</string>
+    <string name="dolby_level_off">آف ہے</string>
+    <string name="dolby_preset_classical">کلاسیکل</string>
+    <string name="dolby_preset_flat">فلیٹ</string>
+    <string name="dolby_preset_jazz">جاز</string>
+    <string name="dolby_preset_pop">پاپ</string>
+    <string name="dolby_preset_rock">راک</string>
+    <string name="dolby_presets_delete_confirm">حذف کریں</string>
+    <string name="dolby_profile_music">موسیقی</string>
+    <string name="dolby_profile_voice">آواز</string>
+    <string name="dolby_profile_work">دفتری ایپس</string>
+    <string name="dolby_sound_title">آواز</string>
+    <string name="dolby_status_engine">انجن</string>
+    <string name="dolby_tile_headphones">ہیڈ فونز</string>
+    <string name="dolby_tile_speaker">اسپیکر</string>
+</resources>

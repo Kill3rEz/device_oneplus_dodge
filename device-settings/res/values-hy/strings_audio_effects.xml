@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">Մաքրել բոլորը</string>
+    <string name="app_profiles_default">Կանխադրված</string>
+    <string name="audio_effects_mode_off">Անջատված է</string>
+    <string name="calls_title">Զանգեր</string>
+    <string name="dolby_device_bluetooth">Bluetooth</string>
+    <string name="dolby_device_other">Այլ</string>
+    <string name="dolby_device_speaker">Բարձրախոս</string>
+    <string name="dolby_device_usb">USB աուդիո</string>
+    <string name="dolby_device_wired">Լարով ականջակալ</string>
+    <string name="dolby_eq_preset_title">Կարգավորումների հավաքածու</string>
+    <string name="dolby_eq_title">Էկվալայզեր</string>
+    <string name="dolby_headphones_title">Ականջակալներ</string>
+    <string name="dolby_ieq_off">Անջատված է</string>
+    <string name="dolby_level_off">Անջատված է</string>
+    <string name="dolby_preset_classical">Դասական</string>
+    <string name="dolby_preset_flat">Միատոն</string>
+    <string name="dolby_preset_jazz">Ջազ</string>
+    <string name="dolby_preset_pop">Փոփ</string>
+    <string name="dolby_preset_rock">Ռոք</string>
+    <string name="dolby_presets_delete_confirm">Ջնջել</string>
+    <string name="dolby_profile_music">Երաժշտություն</string>
+    <string name="dolby_profile_voice">Ձայնային կապ</string>
+    <string name="dolby_profile_work">Աշխատանքային</string>
+    <string name="dolby_sound_title">Ձայն</string>
+    <string name="dolby_status_engine">Համակարգ</string>
+    <string name="dolby_tile_headphones">Ականջակալներ</string>
+    <string name="dolby_tile_speaker">Բարձրախոս</string>
+</resources>

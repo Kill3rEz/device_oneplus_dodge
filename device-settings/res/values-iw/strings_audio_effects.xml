@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">מחיקת כל ההתראות</string>
+    <string name="app_profiles_default">ברירת מחדל</string>
+    <string name="audio_effects_mode_off">כבויה</string>
+    <string name="calls_title">שיחות</string>
+    <string name="dolby_device_bluetooth">Bluetooth</string>
+    <string name="dolby_device_other">אחר</string>
+    <string name="dolby_device_speaker">רמקול</string>
+    <string name="dolby_device_usb">‏אודיו ב-USB</string>
+    <string name="dolby_device_wired">אוזניות חוטיות</string>
+    <string name="dolby_eq_preset_title">הגדרה קבועה מראש</string>
+    <string name="dolby_eq_title">אקוולייזר</string>
+    <string name="dolby_headphones_title">אוזניות</string>
+    <string name="dolby_ieq_off">כבויה</string>
+    <string name="dolby_level_off">כבויה</string>
+    <string name="dolby_preset_classical">קלאסית</string>
+    <string name="dolby_preset_flat">מונוטוני</string>
+    <string name="dolby_preset_jazz">ג\'אז</string>
+    <string name="dolby_preset_pop">פופ</string>
+    <string name="dolby_preset_rock">רוק</string>
+    <string name="dolby_presets_delete_confirm">מחיקה</string>
+    <string name="dolby_profile_music">מוזיקה</string>
+    <string name="dolby_profile_voice">קול</string>
+    <string name="dolby_profile_work">עבודה</string>
+    <string name="dolby_sound_title">צליל</string>
+    <string name="dolby_status_engine">מנוע</string>
+    <string name="dolby_tile_headphones">אוזניות</string>
+    <string name="dolby_tile_speaker">רמקול</string>
+</resources>

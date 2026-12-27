@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">Viską išvalyti</string>
+    <string name="app_profiles_default">Numatytasis</string>
+    <string name="audio_effects_mode_off">Išjungti</string>
+    <string name="calls_title">Skambučiai</string>
+    <string name="dolby_device_bluetooth">Bluetooth</string>
+    <string name="dolby_device_other">Kita</string>
+    <string name="dolby_device_speaker">Garsiakalbis</string>
+    <string name="dolby_device_usb">USB garsas</string>
+    <string name="dolby_device_wired">Laidinės ausinės</string>
+    <string name="dolby_eq_preset_title">Išankstiniai nustatymai</string>
+    <string name="dolby_eq_title">Glodintuvas</string>
+    <string name="dolby_headphones_title">Ausinės</string>
+    <string name="dolby_ieq_off">Išjungti</string>
+    <string name="dolby_level_off">Išjungti</string>
+    <string name="dolby_preset_classical">Klasikinė muzika</string>
+    <string name="dolby_preset_flat">Bemolis</string>
+    <string name="dolby_preset_jazz">Džiazas</string>
+    <string name="dolby_preset_pop">Popmuzika</string>
+    <string name="dolby_preset_rock">Rokas</string>
+    <string name="dolby_presets_delete_confirm">Ištrinti</string>
+    <string name="dolby_profile_music">Muzika</string>
+    <string name="dolby_profile_voice">„Voice“</string>
+    <string name="dolby_profile_work">Darbo programos</string>
+    <string name="dolby_sound_title">Garsas</string>
+    <string name="dolby_status_engine">Variklis</string>
+    <string name="dolby_tile_headphones">Ausinės</string>
+    <string name="dolby_tile_speaker">Garsiakalbis</string>
+</resources>

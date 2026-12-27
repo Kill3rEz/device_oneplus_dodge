@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">Бүгдийг арилгах</string>
+    <string name="app_profiles_default">Өгөгдмөл</string>
+    <string name="audio_effects_mode_off">Унтраалттай</string>
+    <string name="calls_title">Дуудлагууд</string>
+    <string name="dolby_device_bluetooth">Bluetooth</string>
+    <string name="dolby_device_other">Бусад</string>
+    <string name="dolby_device_speaker">Чанга яригч</string>
+    <string name="dolby_device_usb">USB аудио</string>
+    <string name="dolby_device_wired">Утастай чихэвч</string>
+    <string name="dolby_eq_preset_title">Урьдчилсан тохируулга</string>
+    <string name="dolby_eq_title">Tэнцвэржүүлэгч</string>
+    <string name="dolby_headphones_title">Чихэвч</string>
+    <string name="dolby_ieq_off">Унтраалттай</string>
+    <string name="dolby_level_off">Унтраалттай</string>
+    <string name="dolby_preset_classical">Сонгодог</string>
+    <string name="dolby_preset_flat">Жигд</string>
+    <string name="dolby_preset_jazz">Жааз</string>
+    <string name="dolby_preset_pop">Поп</string>
+    <string name="dolby_preset_rock">Рок</string>
+    <string name="dolby_presets_delete_confirm">Устгах</string>
+    <string name="dolby_profile_music">Хөгжим</string>
+    <string name="dolby_profile_voice">Дуу</string>
+    <string name="dolby_profile_work">Ажил</string>
+    <string name="dolby_sound_title">Ая</string>
+    <string name="dolby_status_engine">Хөдөлгүүр</string>
+    <string name="dolby_tile_headphones">Чихэвч</string>
+    <string name="dolby_tile_speaker">Чанга яригч</string>
+</resources>

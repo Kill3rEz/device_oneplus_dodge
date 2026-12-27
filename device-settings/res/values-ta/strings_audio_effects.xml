@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">எல்லாவற்றையும் அழி</string>
+    <string name="app_profiles_default">இயல்பு</string>
+    <string name="audio_effects_mode_off">ஆஃப்</string>
+    <string name="calls_title">அழைப்புகள்</string>
+    <string name="dolby_device_bluetooth">புளூடூத்</string>
+    <string name="dolby_device_other">மற்றவை</string>
+    <string name="dolby_device_speaker">ஸ்பீக்கர்</string>
+    <string name="dolby_device_usb">USB ஆடியோ</string>
+    <string name="dolby_device_wired">வயருள்ள ஹெட்ஃபோன்கள்</string>
+    <string name="dolby_eq_preset_title">முன்னமைவு</string>
+    <string name="dolby_eq_title">ஈக்குவலைசர்</string>
+    <string name="dolby_headphones_title">ஹெட்ஃபோன்கள்</string>
+    <string name="dolby_ieq_off">ஆஃப்</string>
+    <string name="dolby_level_off">ஆஃப்</string>
+    <string name="dolby_preset_classical">கிளாசிக்கல்</string>
+    <string name="dolby_preset_flat">ஏற்றத்தாழ்வற்ற இசை</string>
+    <string name="dolby_preset_jazz">ஜாஸ்</string>
+    <string name="dolby_preset_pop">பாப்</string>
+    <string name="dolby_preset_rock">ராக்</string>
+    <string name="dolby_presets_delete_confirm">நீக்கு</string>
+    <string name="dolby_profile_music">மியூசிக்</string>
+    <string name="dolby_profile_voice">குரல்</string>
+    <string name="dolby_profile_work">பணி</string>
+    <string name="dolby_sound_title">ஒலி</string>
+    <string name="dolby_status_engine">இன்ஜின்</string>
+    <string name="dolby_tile_headphones">ஹெட்ஃபோன்கள்</string>
+    <string name="dolby_tile_speaker">ஸ்பீக்கர்</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">ყველას გასუფთავება</string>
+    <string name="app_profiles_default">ნაგულისხმევი</string>
+    <string name="audio_effects_mode_off">გამორთული</string>
+    <string name="calls_title">ზარები</string>
+    <string name="dolby_device_bluetooth">Bluetooth</string>
+    <string name="dolby_device_other">სხვა</string>
+    <string name="dolby_device_speaker">დინამიკი</string>
+    <string name="dolby_device_usb">USB აუდიო</string>
+    <string name="dolby_device_wired">სადენიანი ყურსასმენი</string>
+    <string name="dolby_eq_preset_title">წინასწარ დაყენებული</string>
+    <string name="dolby_eq_title">ეკვალაიზერი</string>
+    <string name="dolby_headphones_title">ყურსასმენები</string>
+    <string name="dolby_ieq_off">გამორთული</string>
+    <string name="dolby_level_off">გამორთული</string>
+    <string name="dolby_preset_classical">კლასიკური</string>
+    <string name="dolby_preset_flat">თანაბარი</string>
+    <string name="dolby_preset_jazz">ჯაზი</string>
+    <string name="dolby_preset_pop">პოპი</string>
+    <string name="dolby_preset_rock">როკი</string>
+    <string name="dolby_presets_delete_confirm">წაშლა</string>
+    <string name="dolby_profile_music">მუსიკა</string>
+    <string name="dolby_profile_voice">ხმა</string>
+    <string name="dolby_profile_work">სამსახური</string>
+    <string name="dolby_sound_title">ხმა</string>
+    <string name="dolby_status_engine">ძრავა</string>
+    <string name="dolby_tile_headphones">ყურსასმენები</string>
+    <string name="dolby_tile_speaker">დინამიკი</string>
+</resources>

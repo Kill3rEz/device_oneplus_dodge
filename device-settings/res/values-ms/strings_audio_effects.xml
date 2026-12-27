@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">Kosongkan semua</string>
+    <string name="app_profiles_default">Lalai</string>
+    <string name="audio_effects_mode_off">Mati</string>
+    <string name="calls_title">Panggilan</string>
+    <string name="dolby_device_bluetooth">Bluetooth</string>
+    <string name="dolby_device_other">Lain-lain</string>
+    <string name="dolby_device_speaker">Pembesar suara</string>
+    <string name="dolby_device_usb">Audio USB</string>
+    <string name="dolby_device_wired">Fon kepala berwayar</string>
+    <string name="dolby_eq_preset_title">Pratetapan</string>
+    <string name="dolby_eq_title">Penyama</string>
+    <string name="dolby_headphones_title">Fon kepala</string>
+    <string name="dolby_ieq_off">Mati</string>
+    <string name="dolby_level_off">Mati</string>
+    <string name="dolby_preset_classical">Klasik</string>
+    <string name="dolby_preset_flat">Mendatar</string>
+    <string name="dolby_preset_jazz">Jaz</string>
+    <string name="dolby_preset_pop">Pop</string>
+    <string name="dolby_preset_rock">Rock</string>
+    <string name="dolby_presets_delete_confirm">Padam</string>
+    <string name="dolby_profile_music">Muzik</string>
+    <string name="dolby_profile_voice">Suara</string>
+    <string name="dolby_profile_work">Kerja</string>
+    <string name="dolby_sound_title">Bunyi</string>
+    <string name="dolby_status_engine">Enjin</string>
+    <string name="dolby_tile_headphones">Fon kepala</string>
+    <string name="dolby_tile_speaker">Pembesar suara</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">Обриши све</string>
+    <string name="app_profiles_default">Подразумевано</string>
+    <string name="audio_effects_mode_off">Искључено</string>
+    <string name="calls_title">Позиви</string>
+    <string name="dolby_device_bluetooth">Bluetooth</string>
+    <string name="dolby_device_other">Другo</string>
+    <string name="dolby_device_speaker">Звучник</string>
+    <string name="dolby_device_usb">USB аудио</string>
+    <string name="dolby_device_wired">Жичане слушалице</string>
+    <string name="dolby_eq_preset_title">Задата подешавања</string>
+    <string name="dolby_eq_title">Еквилајзер</string>
+    <string name="dolby_headphones_title">Слушалице</string>
+    <string name="dolby_ieq_off">Искључено</string>
+    <string name="dolby_level_off">Искључено</string>
+    <string name="dolby_preset_classical">Класична</string>
+    <string name="dolby_preset_flat">Уједначено</string>
+    <string name="dolby_preset_jazz">Џез</string>
+    <string name="dolby_preset_pop">Поп</string>
+    <string name="dolby_preset_rock">Рок</string>
+    <string name="dolby_presets_delete_confirm">Избриши</string>
+    <string name="dolby_profile_music">Музика</string>
+    <string name="dolby_profile_voice">Voice</string>
+    <string name="dolby_profile_work">Посао</string>
+    <string name="dolby_sound_title">Звук</string>
+    <string name="dolby_status_engine">Механизам</string>
+    <string name="dolby_tile_headphones">Слушалице</string>
+    <string name="dolby_tile_speaker">Звучник</string>
+</resources>

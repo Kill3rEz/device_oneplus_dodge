@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">ਸਭ ਕਲੀਅਰ ਕਰੋ</string>
+    <string name="app_profiles_default">ਪੂਰਵ-ਨਿਰਧਾਰਿਤ</string>
+    <string name="audio_effects_mode_off">ਬੰਦ</string>
+    <string name="calls_title">ਕਾਲਾਂ</string>
+    <string name="dolby_device_bluetooth">ਬਲੂਟੁੱਥ</string>
+    <string name="dolby_device_other">ਹੋਰ</string>
+    <string name="dolby_device_speaker">ਸਪੀਕਰ</string>
+    <string name="dolby_device_usb">USB ਆਡੀਓ</string>
+    <string name="dolby_device_wired">ਤਾਰ ਵਾਲੇ ਹੈੱਡਫ਼ੋਨ</string>
+    <string name="dolby_eq_preset_title">ਪ੍ਰੀਸੈੱਟ</string>
+    <string name="dolby_eq_title">ਈਕਵਲਾਇਜ਼ਰ</string>
+    <string name="dolby_headphones_title">ਹੈੱਡਫ਼ੋਨ</string>
+    <string name="dolby_ieq_off">ਬੰਦ</string>
+    <string name="dolby_level_off">ਬੰਦ</string>
+    <string name="dolby_preset_classical">ਕਲਾਸਿਕਲ</string>
+    <string name="dolby_preset_flat">ਫ਼ਲੈਟ</string>
+    <string name="dolby_preset_jazz">ਜੈਜ਼</string>
+    <string name="dolby_preset_pop">ਪੌਪ</string>
+    <string name="dolby_preset_rock">ਰੌਕ</string>
+    <string name="dolby_presets_delete_confirm">ਮਿਟਾਓ</string>
+    <string name="dolby_profile_music">ਸੰਗੀਤ</string>
+    <string name="dolby_profile_voice">ਅਵਾਜ਼</string>
+    <string name="dolby_profile_work">ਕੰਮ ਸੰਬੰਧੀ</string>
+    <string name="dolby_sound_title">ਧੁਨੀ</string>
+    <string name="dolby_status_engine">ਇੰਜਣ</string>
+    <string name="dolby_tile_headphones">ਹੈੱਡਫ਼ੋਨ</string>
+    <string name="dolby_tile_speaker">ਸਪੀਕਰ</string>
+</resources>

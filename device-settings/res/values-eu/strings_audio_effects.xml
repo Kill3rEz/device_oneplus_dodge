@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">Garbitu guztiak</string>
+    <string name="app_profiles_default">Lehenetsia</string>
+    <string name="audio_effects_mode_off">Desaktibatuta</string>
+    <string name="calls_title">Deiak</string>
+    <string name="dolby_device_bluetooth">Bluetootha</string>
+    <string name="dolby_device_other">Beste batzuk</string>
+    <string name="dolby_device_speaker">Bozgorailua</string>
+    <string name="dolby_device_usb">USB bidezko audioa</string>
+    <string name="dolby_device_wired">Entzungailu kabledunak</string>
+    <string name="dolby_eq_preset_title">Aurrezarpena</string>
+    <string name="dolby_eq_title">Ekualizadorea</string>
+    <string name="dolby_headphones_title">Entzungailuak</string>
+    <string name="dolby_ieq_off">Desaktibatuta</string>
+    <string name="dolby_level_off">Desaktibatuta</string>
+    <string name="dolby_preset_classical">Klasikoa</string>
+    <string name="dolby_preset_flat">Laua</string>
+    <string name="dolby_preset_jazz">Jazza</string>
+    <string name="dolby_preset_pop">Popa</string>
+    <string name="dolby_preset_rock">Rocka</string>
+    <string name="dolby_presets_delete_confirm">Ezabatu</string>
+    <string name="dolby_profile_music">Musika</string>
+    <string name="dolby_profile_voice">Ahotsa</string>
+    <string name="dolby_profile_work">Lanekoak</string>
+    <string name="dolby_sound_title">Soinua</string>
+    <string name="dolby_status_engine">Motorra</string>
+    <string name="dolby_tile_headphones">Entzungailuak</string>
+    <string name="dolby_tile_speaker">Bozgorailua</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">Az összes törlése</string>
+    <string name="app_profiles_default">Alapértelmezett</string>
+    <string name="audio_effects_mode_off">Ki</string>
+    <string name="calls_title">Hívások</string>
+    <string name="dolby_device_bluetooth">Bluetooth</string>
+    <string name="dolby_device_other">Egyéb</string>
+    <string name="dolby_device_speaker">Hangszóró</string>
+    <string name="dolby_device_usb">USB-hangeszköz</string>
+    <string name="dolby_device_wired">Vezetékes fejhallgató</string>
+    <string name="dolby_eq_preset_title">Beállításkészlet</string>
+    <string name="dolby_eq_title">Hangszínszabályzó</string>
+    <string name="dolby_headphones_title">Fejhallgató</string>
+    <string name="dolby_ieq_off">Ki</string>
+    <string name="dolby_level_off">Ki</string>
+    <string name="dolby_preset_classical">Komolyzene</string>
+    <string name="dolby_preset_flat">Monoton</string>
+    <string name="dolby_preset_jazz">Jazz</string>
+    <string name="dolby_preset_pop">Pop</string>
+    <string name="dolby_preset_rock">Rock</string>
+    <string name="dolby_presets_delete_confirm">Törlés</string>
+    <string name="dolby_profile_music">Zene</string>
+    <string name="dolby_profile_voice">Hang</string>
+    <string name="dolby_profile_work">Munka</string>
+    <string name="dolby_sound_title">Hang</string>
+    <string name="dolby_status_engine">Szövegfelolvasó motor</string>
+    <string name="dolby_tile_headphones">Fejhallgató</string>
+    <string name="dolby_tile_speaker">Hangszóró</string>
+</resources>

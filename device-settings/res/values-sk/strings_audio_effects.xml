@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">Vymazať všetko</string>
+    <string name="app_profiles_default">Predvolené</string>
+    <string name="audio_effects_mode_off">Vypnuté</string>
+    <string name="calls_title">Hovory</string>
+    <string name="dolby_device_bluetooth">Bluetooth</string>
+    <string name="dolby_device_other">Iné</string>
+    <string name="dolby_device_speaker">Reproduktor</string>
+    <string name="dolby_device_usb">Zvuk cez USB</string>
+    <string name="dolby_device_wired">Slúchadlá s káblom</string>
+    <string name="dolby_eq_preset_title">Predvoľba</string>
+    <string name="dolby_eq_title">Ekvalizér</string>
+    <string name="dolby_headphones_title">Slúchadlá</string>
+    <string name="dolby_ieq_off">Vypnuté</string>
+    <string name="dolby_level_off">Vypnuté</string>
+    <string name="dolby_preset_classical">Klasická hudba</string>
+    <string name="dolby_preset_flat">Monotónny zvuk</string>
+    <string name="dolby_preset_jazz">Jazz</string>
+    <string name="dolby_preset_pop">Pop</string>
+    <string name="dolby_preset_rock">Rock</string>
+    <string name="dolby_presets_delete_confirm">Odstrániť</string>
+    <string name="dolby_profile_music">Hudba</string>
+    <string name="dolby_profile_voice">Voice</string>
+    <string name="dolby_profile_work">Práca</string>
+    <string name="dolby_sound_title">Zvuk</string>
+    <string name="dolby_status_engine">Nástroj</string>
+    <string name="dolby_tile_headphones">Slúchadlá</string>
+    <string name="dolby_tile_speaker">Reproduktor</string>
+</resources>

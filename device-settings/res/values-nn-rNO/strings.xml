@@ -35,9 +35,6 @@
     <string name="game_bar_color_yellow">Gul</string>
     <string name="hbm_warning_title">Åtvaring</string>
     <string name="hbm_btn_enable">Slå på</string>
-    <string name="ltpo_adaptive">Tilpassande</string>
-    <string name="ltpo_fixed">Fast</string>
-    <string name="refresh_rate_auto">Automatisk</string>
     <string name="delete">Slett</string>
     <string name="delete_message">Vil du fjerna det valde elementet?</string>
     <string name="on">På</string>

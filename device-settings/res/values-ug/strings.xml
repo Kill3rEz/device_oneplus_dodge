@@ -33,9 +33,6 @@
     <string name="game_bar_color_magenta">ئاچ قىزىل</string>
     <string name="hbm_warning_title">ئاگاھلاندۇرۇش</string>
     <string name="hbm_btn_enable">قوزغات</string>
-    <string name="ltpo_adaptive">ماسلىشىشچان</string>
-    <string name="ltpo_fixed">مۇقىم</string>
-    <string name="refresh_rate_auto">ئاپتوماتىك</string>
     <string name="delete">ئۆچۈر</string>
     <string name="delete_message">تاللىغان تۈرنى چىقىرىۋېتەمدۇ؟</string>
     <string name="on">ئوچۇق</string>

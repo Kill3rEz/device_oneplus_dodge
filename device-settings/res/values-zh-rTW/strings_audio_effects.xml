@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">全部清除</string>
+    <string name="app_profiles_default">預設</string>
+    <string name="audio_effects_mode_off">關閉</string>
+    <string name="calls_title">通話</string>
+    <string name="dolby_device_bluetooth">藍牙</string>
+    <string name="dolby_device_other">其他</string>
+    <string name="dolby_device_speaker">揚聲器</string>
+    <string name="dolby_device_usb">USB 音訊</string>
+    <string name="dolby_device_wired">有線耳機</string>
+    <string name="dolby_eq_preset_title">預設設定</string>
+    <string name="dolby_eq_title">等化器</string>
+    <string name="dolby_headphones_title">耳機</string>
+    <string name="dolby_ieq_off">關閉</string>
+    <string name="dolby_level_off">關閉</string>
+    <string name="dolby_preset_classical">古典</string>
+    <string name="dolby_preset_flat">平直</string>
+    <string name="dolby_preset_jazz">爵士</string>
+    <string name="dolby_preset_pop">流行</string>
+    <string name="dolby_preset_rock">搖滾</string>
+    <string name="dolby_presets_delete_confirm">刪除</string>
+    <string name="dolby_profile_music">音樂</string>
+    <string name="dolby_profile_voice">語音服務</string>
+    <string name="dolby_profile_work">工作</string>
+    <string name="dolby_sound_title">音效</string>
+    <string name="dolby_status_engine">引擎</string>
+    <string name="dolby_tile_headphones">耳機</string>
+    <string name="dolby_tile_speaker">揚聲器</string>
+</resources>

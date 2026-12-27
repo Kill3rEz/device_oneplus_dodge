@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">എല്ലാം മായ്‌ക്കുക</string>
+    <string name="app_profiles_default">ഡിഫോൾട്ട്</string>
+    <string name="audio_effects_mode_off">ഓഫാക്കുക</string>
+    <string name="calls_title">കോളുകൾ</string>
+    <string name="dolby_device_bluetooth">Bluetooth</string>
+    <string name="dolby_device_other">മറ്റുള്ളവ</string>
+    <string name="dolby_device_speaker">സ്പീക്കർ</string>
+    <string name="dolby_device_usb">USB ഓഡിയോ</string>
+    <string name="dolby_device_wired">വയേർഡ് ഹെഡ്ഫോണുകൾ</string>
+    <string name="dolby_eq_preset_title">പ്രീസെറ്റ്</string>
+    <string name="dolby_eq_title">ഈക്വലൈസർ</string>
+    <string name="dolby_headphones_title">ഹെഡ്ഫോണുകൾ</string>
+    <string name="dolby_ieq_off">ഓഫാക്കുക</string>
+    <string name="dolby_level_off">ഓഫാക്കുക</string>
+    <string name="dolby_preset_classical">ക്ലാസിക്കൽ</string>
+    <string name="dolby_preset_flat">ഫ്ലാറ്റ്</string>
+    <string name="dolby_preset_jazz">ജാസ്</string>
+    <string name="dolby_preset_pop">പോപ്പ്</string>
+    <string name="dolby_preset_rock">റോക്ക്</string>
+    <string name="dolby_presets_delete_confirm">ഇല്ലാതാക്കുക</string>
+    <string name="dolby_profile_music">സംഗീതം</string>
+    <string name="dolby_profile_voice">ശബ്‌ദം</string>
+    <string name="dolby_profile_work">ഔദ്യോഗികം</string>
+    <string name="dolby_sound_title">ശബ്‌ദം</string>
+    <string name="dolby_status_engine">എഞ്ചിൻ</string>
+    <string name="dolby_tile_headphones">ഹെഡ്ഫോണുകൾ</string>
+    <string name="dolby_tile_speaker">സ്പീക്കർ</string>
+</resources>

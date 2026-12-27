@@ -29,9 +29,6 @@
     <string name="game_bar_color_cyan">Saidhean</string>
     <string name="hbm_warning_title">Rabhadh</string>
     <string name="hbm_btn_enable">Cuir an comas</string>
-    <string name="ltpo_adaptive">Co-fhreagrach</string>
-    <string name="ltpo_fixed">Socraichte</string>
-    <string name="refresh_rate_auto">Fèin-obrachail</string>
     <string name="delete">Sguab às</string>
     <string name="delete_message">A bheil thu airson an nì a thagh thu a thoirt air falbh?</string>
     <string name="on">Air</string>

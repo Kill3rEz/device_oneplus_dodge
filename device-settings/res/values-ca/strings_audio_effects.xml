@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">Esborra-ho tot</string>
+    <string name="app_profiles_default">Predeterminat</string>
+    <string name="audio_effects_mode_off">Desactivat</string>
+    <string name="calls_title">Trucades</string>
+    <string name="dolby_device_bluetooth">Bluetooth</string>
+    <string name="dolby_device_other">Altres</string>
+    <string name="dolby_device_speaker">Altaveu</string>
+    <string name="dolby_device_usb">Àudio USB</string>
+    <string name="dolby_device_wired">Auriculars amb cable</string>
+    <string name="dolby_eq_preset_title">Valors predefinits</string>
+    <string name="dolby_eq_title">Equalitzador</string>
+    <string name="dolby_headphones_title">Auriculars</string>
+    <string name="dolby_ieq_off">Desactivat</string>
+    <string name="dolby_level_off">Desactivat</string>
+    <string name="dolby_preset_classical">Clàssica</string>
+    <string name="dolby_preset_flat">Pla</string>
+    <string name="dolby_preset_jazz">Jazz</string>
+    <string name="dolby_preset_pop">Pop</string>
+    <string name="dolby_preset_rock">Rock</string>
+    <string name="dolby_presets_delete_confirm">Suprimeix</string>
+    <string name="dolby_profile_music">Música</string>
+    <string name="dolby_profile_voice">Veu</string>
+    <string name="dolby_profile_work">Treball</string>
+    <string name="dolby_sound_title">So</string>
+    <string name="dolby_status_engine">Motor</string>
+    <string name="dolby_tile_headphones">Auriculars</string>
+    <string name="dolby_tile_speaker">Altaveu</string>
+</resources>

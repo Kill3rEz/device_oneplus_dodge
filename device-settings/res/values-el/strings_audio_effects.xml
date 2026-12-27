@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">Διαγραφή όλων</string>
+    <string name="app_profiles_default">Προεπιλογή</string>
+    <string name="audio_effects_mode_off">Απενεργοποίηση</string>
+    <string name="calls_title">Κλήσεις</string>
+    <string name="dolby_device_bluetooth">Bluetooth</string>
+    <string name="dolby_device_other">Άλλα</string>
+    <string name="dolby_device_speaker">Ηχείο</string>
+    <string name="dolby_device_usb">Ήχος USB</string>
+    <string name="dolby_device_wired">Ενσύρματα ακουστικά</string>
+    <string name="dolby_eq_preset_title">Προεπιλογή</string>
+    <string name="dolby_eq_title">Ισοσταθμιστής</string>
+    <string name="dolby_headphones_title">Ακουστικά</string>
+    <string name="dolby_ieq_off">Απενεργοποίηση</string>
+    <string name="dolby_level_off">Απενεργοποίηση</string>
+    <string name="dolby_preset_classical">Κλασική</string>
+    <string name="dolby_preset_flat">Επίπεδο</string>
+    <string name="dolby_preset_jazz">Τζαζ</string>
+    <string name="dolby_preset_pop">Ποπ</string>
+    <string name="dolby_preset_rock">Ροκ</string>
+    <string name="dolby_presets_delete_confirm">Διαγραφή</string>
+    <string name="dolby_profile_music">Μουσική</string>
+    <string name="dolby_profile_voice">Φωνή</string>
+    <string name="dolby_profile_work">Εργασία</string>
+    <string name="dolby_sound_title">Ήχος</string>
+    <string name="dolby_status_engine">Μηχανή</string>
+    <string name="dolby_tile_headphones">Ακουστικά</string>
+    <string name="dolby_tile_speaker">Ηχείο</string>
+</resources>

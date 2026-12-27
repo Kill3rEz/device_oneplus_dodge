@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">ሁሉንም አጽዳ</string>
+    <string name="app_profiles_default">ነባሪ</string>
+    <string name="audio_effects_mode_off">ጠፍቷል</string>
+    <string name="calls_title">ጥሪዎች</string>
+    <string name="dolby_device_bluetooth">ብሉቱዝ</string>
+    <string name="dolby_device_other">ሌላ</string>
+    <string name="dolby_device_speaker">ድምጽ ማጉያ</string>
+    <string name="dolby_device_usb">USB ኦዲዮ</string>
+    <string name="dolby_device_wired">ባለገመድ የጆሮ ማዳመጫ</string>
+    <string name="dolby_eq_preset_title">ቅድመ-ቅምጥ</string>
+    <string name="dolby_eq_title">ማመጣጠኛ</string>
+    <string name="dolby_headphones_title">የራስ ላይ ማዳመጫዎች</string>
+    <string name="dolby_ieq_off">ጠፍቷል</string>
+    <string name="dolby_level_off">ጠፍቷል</string>
+    <string name="dolby_preset_classical">ክላሲካል</string>
+    <string name="dolby_preset_flat">ወጥ</string>
+    <string name="dolby_preset_jazz">ጃዝ</string>
+    <string name="dolby_preset_pop">ፖፕ</string>
+    <string name="dolby_preset_rock">ሮክ</string>
+    <string name="dolby_presets_delete_confirm">ሰርዝ</string>
+    <string name="dolby_profile_music">ሙዚቃ</string>
+    <string name="dolby_profile_voice">ድምፅ</string>
+    <string name="dolby_profile_work">ሥራ</string>
+    <string name="dolby_sound_title">ድምፅ</string>
+    <string name="dolby_status_engine">ፕሮግራም</string>
+    <string name="dolby_tile_headphones">የራስ ላይ ማዳመጫዎች</string>
+    <string name="dolby_tile_speaker">ድምጽ ማጉያ</string>
+</resources>

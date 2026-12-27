@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">Tout effacer</string>
+    <string name="app_profiles_default">Par défaut</string>
+    <string name="audio_effects_mode_off">Désactivé</string>
+    <string name="calls_title">Appels</string>
+    <string name="dolby_device_bluetooth">Bluetooth</string>
+    <string name="dolby_device_other">Autres</string>
+    <string name="dolby_device_speaker">Haut-parleur</string>
+    <string name="dolby_device_usb">Audio USB</string>
+    <string name="dolby_device_wired">Casque filaire</string>
+    <string name="dolby_eq_preset_title">Préréglages</string>
+    <string name="dolby_eq_title">Égaliseur</string>
+    <string name="dolby_headphones_title">Casque</string>
+    <string name="dolby_ieq_off">Désactivé</string>
+    <string name="dolby_level_off">Désactivé</string>
+    <string name="dolby_preset_classical">Classique</string>
+    <string name="dolby_preset_flat">Monocorde</string>
+    <string name="dolby_preset_jazz">Jazz</string>
+    <string name="dolby_preset_pop">Pop</string>
+    <string name="dolby_preset_rock">Rock</string>
+    <string name="dolby_presets_delete_confirm">Supprimer</string>
+    <string name="dolby_profile_music">Musique</string>
+    <string name="dolby_profile_voice">Voix</string>
+    <string name="dolby_profile_work">Travail</string>
+    <string name="dolby_sound_title">Son</string>
+    <string name="dolby_status_engine">Moteur</string>
+    <string name="dolby_tile_headphones">Casque</string>
+    <string name="dolby_tile_speaker">Haut-parleur</string>
+</resources>

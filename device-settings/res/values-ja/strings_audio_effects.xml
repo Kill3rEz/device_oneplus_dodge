@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">すべて消去</string>
+    <string name="app_profiles_default">デフォルト</string>
+    <string name="audio_effects_mode_off">OFF</string>
+    <string name="calls_title">通話</string>
+    <string name="dolby_device_bluetooth">Bluetooth</string>
+    <string name="dolby_device_other">その他</string>
+    <string name="dolby_device_speaker">スピーカー</string>
+    <string name="dolby_device_usb">USB オーディオ</string>
+    <string name="dolby_device_wired">有線ヘッドフォン</string>
+    <string name="dolby_eq_preset_title">プリセット</string>
+    <string name="dolby_eq_title">イコライザー</string>
+    <string name="dolby_headphones_title">ヘッドフォン</string>
+    <string name="dolby_ieq_off">OFF</string>
+    <string name="dolby_level_off">OFF</string>
+    <string name="dolby_preset_classical">クラシック</string>
+    <string name="dolby_preset_flat">フラット</string>
+    <string name="dolby_preset_jazz">ジャズ</string>
+    <string name="dolby_preset_pop">ポップ</string>
+    <string name="dolby_preset_rock">ロック</string>
+    <string name="dolby_presets_delete_confirm">削除</string>
+    <string name="dolby_profile_music">音楽</string>
+    <string name="dolby_profile_voice">音声</string>
+    <string name="dolby_profile_work">仕事用</string>
+    <string name="dolby_sound_title">音</string>
+    <string name="dolby_status_engine">エンジン</string>
+    <string name="dolby_tile_headphones">ヘッドフォン</string>
+    <string name="dolby_tile_speaker">スピーカー</string>
+</resources>

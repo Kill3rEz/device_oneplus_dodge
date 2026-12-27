@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">ລຶບລ້າງທັງໝົດ</string>
+    <string name="app_profiles_default">ຄ່າເລີ່ມຕົ້ນ</string>
+    <string name="audio_effects_mode_off">ປິດ</string>
+    <string name="calls_title">ການໂທ</string>
+    <string name="dolby_device_bluetooth">Bluetooth</string>
+    <string name="dolby_device_other">ອື່ນໆ</string>
+    <string name="dolby_device_speaker">ລຳໂພງ</string>
+    <string name="dolby_device_usb">ສຽງ USB</string>
+    <string name="dolby_device_wired">ຫູຟັງແບບມີສາຍ</string>
+    <string name="dolby_eq_preset_title">ຄ່າທີ່ກຳນົດລ່ວງໜ້າ</string>
+    <string name="dolby_eq_title">ຕົວປັບແຕ່ງສຽງ</string>
+    <string name="dolby_headphones_title">ຫູຟັງ</string>
+    <string name="dolby_ieq_off">ປິດ</string>
+    <string name="dolby_level_off">ປິດ</string>
+    <string name="dolby_preset_classical">ຄລາດສິກ</string>
+    <string name="dolby_preset_flat">ແຟລດ</string>
+    <string name="dolby_preset_jazz">ແຈສ</string>
+    <string name="dolby_preset_pop">ປັອບ</string>
+    <string name="dolby_preset_rock">ຣັອກ</string>
+    <string name="dolby_presets_delete_confirm">​ລຶບ</string>
+    <string name="dolby_profile_music">ດົນຕີ</string>
+    <string name="dolby_profile_voice">ສຽງ</string>
+    <string name="dolby_profile_work">ບ່ອນເຮັດວຽກ</string>
+    <string name="dolby_sound_title">ສຽງ</string>
+    <string name="dolby_status_engine">ລະບົບ</string>
+    <string name="dolby_tile_headphones">ຫູຟັງ</string>
+    <string name="dolby_tile_speaker">ລຳໂພງ</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">Pastroji të gjitha</string>
+    <string name="app_profiles_default">Parazgjedhja</string>
+    <string name="audio_effects_mode_off">Joaktiv</string>
+    <string name="calls_title">Telefonatat</string>
+    <string name="dolby_device_bluetooth">Bluetooth-i</string>
+    <string name="dolby_device_other">Të tjera</string>
+    <string name="dolby_device_speaker">Altoparlant</string>
+    <string name="dolby_device_usb">Pajisja audio me USB</string>
+    <string name="dolby_device_wired">Kufje me tel</string>
+    <string name="dolby_eq_preset_title">Paravendosja</string>
+    <string name="dolby_eq_title">Balancuesi</string>
+    <string name="dolby_headphones_title">Kufje</string>
+    <string name="dolby_ieq_off">Joaktiv</string>
+    <string name="dolby_level_off">Joaktiv</string>
+    <string name="dolby_preset_classical">Klasike</string>
+    <string name="dolby_preset_flat">I rrafshët</string>
+    <string name="dolby_preset_jazz">Xhaz</string>
+    <string name="dolby_preset_pop">Pop</string>
+    <string name="dolby_preset_rock">Rok</string>
+    <string name="dolby_presets_delete_confirm">Fshi</string>
+    <string name="dolby_profile_music">Muzikë</string>
+    <string name="dolby_profile_voice">Zëri</string>
+    <string name="dolby_profile_work">Puna</string>
+    <string name="dolby_sound_title">Tingulli</string>
+    <string name="dolby_status_engine">Motori</string>
+    <string name="dolby_tile_headphones">Kufje</string>
+    <string name="dolby_tile_speaker">Altoparlant</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">Xóa tất cả</string>
+    <string name="app_profiles_default">Mặc định</string>
+    <string name="audio_effects_mode_off">Đang tắt</string>
+    <string name="calls_title">Cuộc gọi</string>
+    <string name="dolby_device_bluetooth">Bluetooth</string>
+    <string name="dolby_device_other">Khác</string>
+    <string name="dolby_device_speaker">Loa</string>
+    <string name="dolby_device_usb">Âm thanh qua cổng USB</string>
+    <string name="dolby_device_wired">Tai nghe có dây</string>
+    <string name="dolby_eq_preset_title">Chế độ đặt sẵn</string>
+    <string name="dolby_eq_title">Bộ chỉnh âm</string>
+    <string name="dolby_headphones_title">Tai nghe</string>
+    <string name="dolby_ieq_off">Đang tắt</string>
+    <string name="dolby_level_off">Đang tắt</string>
+    <string name="dolby_preset_classical">Nhạc cổ điển</string>
+    <string name="dolby_preset_flat">Trung bình</string>
+    <string name="dolby_preset_jazz">Nhạc Jazz</string>
+    <string name="dolby_preset_pop">Nhạc Pop</string>
+    <string name="dolby_preset_rock">Nhạc Rock</string>
+    <string name="dolby_presets_delete_confirm">Xóa</string>
+    <string name="dolby_profile_music">Âm nhạc</string>
+    <string name="dolby_profile_voice">Voice</string>
+    <string name="dolby_profile_work">Công việc</string>
+    <string name="dolby_sound_title">Âm thanh</string>
+    <string name="dolby_status_engine">Công cụ</string>
+    <string name="dolby_tile_headphones">Tai nghe</string>
+    <string name="dolby_tile_speaker">Loa</string>
+</resources>

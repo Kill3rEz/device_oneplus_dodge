@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">ล้างทั้งหมด</string>
+    <string name="app_profiles_default">ค่าเริ่มต้น</string>
+    <string name="audio_effects_mode_off">ปิด</string>
+    <string name="calls_title">การโทร</string>
+    <string name="dolby_device_bluetooth">บลูทูธ</string>
+    <string name="dolby_device_other">อื่นๆ</string>
+    <string name="dolby_device_speaker">ลำโพง</string>
+    <string name="dolby_device_usb">เสียง USB</string>
+    <string name="dolby_device_wired">หูฟังแบบมีสาย</string>
+    <string name="dolby_eq_preset_title">ค่าที่กำหนดล่วงหน้า</string>
+    <string name="dolby_eq_title">อีควอไลเซอร์</string>
+    <string name="dolby_headphones_title">หูฟัง</string>
+    <string name="dolby_ieq_off">ปิด</string>
+    <string name="dolby_level_off">ปิด</string>
+    <string name="dolby_preset_classical">คลาสสิก</string>
+    <string name="dolby_preset_flat">แฟลต</string>
+    <string name="dolby_preset_jazz">แจ๊ส</string>
+    <string name="dolby_preset_pop">ป๊อป</string>
+    <string name="dolby_preset_rock">ร็อก</string>
+    <string name="dolby_presets_delete_confirm">ลบ</string>
+    <string name="dolby_profile_music">เพลง</string>
+    <string name="dolby_profile_voice">เสียง</string>
+    <string name="dolby_profile_work">งาน</string>
+    <string name="dolby_sound_title">เสียง</string>
+    <string name="dolby_status_engine">เครื่องมือ</string>
+    <string name="dolby_tile_headphones">หูฟัง</string>
+    <string name="dolby_tile_speaker">ลำโพง</string>
+</resources>

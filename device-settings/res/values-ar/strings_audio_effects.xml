@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">محو الكل</string>
+    <string name="app_profiles_default">الخيار التلقائي</string>
+    <string name="audio_effects_mode_off">خدمة الموقع الجغرافي غير مفعّلة.</string>
+    <string name="calls_title">المكالمات</string>
+    <string name="dolby_device_bluetooth">بلوتوث</string>
+    <string name="dolby_device_other">غير ذلك</string>
+    <string name="dolby_device_speaker">مكبّر صوت</string>
+    <string name="dolby_device_usb">‏مكبر صوت USB</string>
+    <string name="dolby_device_wired">سماعات الرأس السلكية</string>
+    <string name="dolby_eq_preset_title">الإعدادات المسبقة</string>
+    <string name="dolby_eq_title">مُعادِل الأصوات</string>
+    <string name="dolby_headphones_title">سماعات رأس</string>
+    <string name="dolby_ieq_off">خدمة الموقع الجغرافي غير مفعّلة.</string>
+    <string name="dolby_level_off">خدمة الموقع الجغرافي غير مفعّلة.</string>
+    <string name="dolby_preset_classical">موسيقى كلاسيكية</string>
+    <string name="dolby_preset_flat">موسيقى منخفضة النغمة</string>
+    <string name="dolby_preset_jazz">موسيقى جاز</string>
+    <string name="dolby_preset_pop">موسيقى بوب</string>
+    <string name="dolby_preset_rock">موسيقى روك</string>
+    <string name="dolby_presets_delete_confirm">حذف</string>
+    <string name="dolby_profile_music">الموسيقى</string>
+    <string name="dolby_profile_voice">الصوت</string>
+    <string name="dolby_profile_work">تطبيق عمل</string>
+    <string name="dolby_sound_title">الصوت</string>
+    <string name="dolby_status_engine">المحرك</string>
+    <string name="dolby_tile_headphones">سماعات رأس</string>
+    <string name="dolby_tile_speaker">مكبّر صوت</string>
+</resources>

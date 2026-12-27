@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">សម្អាត​ទាំងអស់</string>
+    <string name="app_profiles_default">លំនាំដើម</string>
+    <string name="audio_effects_mode_off">បិទ</string>
+    <string name="calls_title">ការហៅទូរសព្ទ</string>
+    <string name="dolby_device_bluetooth">ប៊្លូធូស</string>
+    <string name="dolby_device_other">ផ្សេងៗ</string>
+    <string name="dolby_device_speaker">ឧបករណ៍​បំពង​សំឡេង</string>
+    <string name="dolby_device_usb">ឧបករណ៍បំពងសំឡេង USB</string>
+    <string name="dolby_device_wired">កាស​ប្រើ​ខ្សែ</string>
+    <string name="dolby_eq_preset_title">កំណត់ជាមុន</string>
+    <string name="dolby_eq_title">អេហ្គុយ</string>
+    <string name="dolby_headphones_title">កាស</string>
+    <string name="dolby_ieq_off">បិទ</string>
+    <string name="dolby_level_off">បិទ</string>
+    <string name="dolby_preset_classical">ក្លាស៊ិក</string>
+    <string name="dolby_preset_flat">ស្មើ</string>
+    <string name="dolby_preset_jazz">​ហ្សាស់</string>
+    <string name="dolby_preset_pop">ប៉ុប</string>
+    <string name="dolby_preset_rock">រ៉ក់</string>
+    <string name="dolby_presets_delete_confirm">លុប</string>
+    <string name="dolby_profile_music">តន្ត្រី</string>
+    <string name="dolby_profile_voice">សំឡេង</string>
+    <string name="dolby_profile_work">ការងារ</string>
+    <string name="dolby_sound_title">សំឡេង</string>
+    <string name="dolby_status_engine">ម៉ាស៊ីន</string>
+    <string name="dolby_tile_headphones">កាស</string>
+    <string name="dolby_tile_speaker">ឧបករណ៍​បំពង​សំឡេង</string>
+</resources>

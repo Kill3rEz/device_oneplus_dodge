@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">Dzēst visu</string>
+    <string name="app_profiles_default">Noklusējums</string>
+    <string name="audio_effects_mode_off">Izslēgta</string>
+    <string name="calls_title">Zvani</string>
+    <string name="dolby_device_bluetooth">Bluetooth</string>
+    <string name="dolby_device_other">Cits</string>
+    <string name="dolby_device_speaker">Skaļrunis</string>
+    <string name="dolby_device_usb">USB audio</string>
+    <string name="dolby_device_wired">Vadu austiņas</string>
+    <string name="dolby_eq_preset_title">Pirmsiestatījums</string>
+    <string name="dolby_eq_title">Ekvalaizers</string>
+    <string name="dolby_headphones_title">Austiņas</string>
+    <string name="dolby_ieq_off">Izslēgta</string>
+    <string name="dolby_level_off">Izslēgta</string>
+    <string name="dolby_preset_classical">Klasiskā mūzika</string>
+    <string name="dolby_preset_flat">Vienmērīga</string>
+    <string name="dolby_preset_jazz">Džezs</string>
+    <string name="dolby_preset_pop">Popmūzika</string>
+    <string name="dolby_preset_rock">Roks</string>
+    <string name="dolby_presets_delete_confirm">Dzēst</string>
+    <string name="dolby_profile_music">Mūzika</string>
+    <string name="dolby_profile_voice">Voice</string>
+    <string name="dolby_profile_work">Darbs</string>
+    <string name="dolby_sound_title">Skaņas signāls</string>
+    <string name="dolby_status_engine">Programma</string>
+    <string name="dolby_tile_headphones">Austiņas</string>
+    <string name="dolby_tile_speaker">Skaļrunis</string>
+</resources>

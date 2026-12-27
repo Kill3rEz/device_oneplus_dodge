@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">બધું સાફ કરો</string>
+    <string name="app_profiles_default">ડિફૉલ્ટ</string>
+    <string name="audio_effects_mode_off">બંધ છે</string>
+    <string name="calls_title">કૉલ</string>
+    <string name="dolby_device_bluetooth">બ્લૂટૂથ</string>
+    <string name="dolby_device_other">અન્ય</string>
+    <string name="dolby_device_speaker">સ્પીકર</string>
+    <string name="dolby_device_usb">USB ઑડિયો</string>
+    <string name="dolby_device_wired">વાયર્ડ હૅડફોન</string>
+    <string name="dolby_eq_preset_title">પ્રીસેટ</string>
+    <string name="dolby_eq_title">ઇક્વલાઇઝર</string>
+    <string name="dolby_headphones_title">હૅડફોન</string>
+    <string name="dolby_ieq_off">બંધ છે</string>
+    <string name="dolby_level_off">બંધ છે</string>
+    <string name="dolby_preset_classical">ક્લાસિકલ</string>
+    <string name="dolby_preset_flat">એકસમાન સૂર</string>
+    <string name="dolby_preset_jazz">જાઝ</string>
+    <string name="dolby_preset_pop">પૉપ</string>
+    <string name="dolby_preset_rock">રૉક</string>
+    <string name="dolby_presets_delete_confirm">ડિલીટ કરો</string>
+    <string name="dolby_profile_music">મ્યુઝિક</string>
+    <string name="dolby_profile_voice">વૉઇસ</string>
+    <string name="dolby_profile_work">ઑફિસ માટેની ઍપ</string>
+    <string name="dolby_sound_title">સાઉન્ડ</string>
+    <string name="dolby_status_engine">એન્જિન</string>
+    <string name="dolby_tile_headphones">હૅડફોન</string>
+    <string name="dolby_tile_speaker">સ્પીકર</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">සියල්ල හිස් කරන්න</string>
+    <string name="app_profiles_default">පෙරනිමි</string>
+    <string name="audio_effects_mode_off">ක්‍රියාවිරහිතයි</string>
+    <string name="calls_title">ඇමතුම්</string>
+    <string name="dolby_device_bluetooth">බ්ලූටූත්</string>
+    <string name="dolby_device_other">වෙනත්</string>
+    <string name="dolby_device_speaker">ස්පීකරය</string>
+    <string name="dolby_device_usb">USB ශ්‍රව්‍ය</string>
+    <string name="dolby_device_wired">රැහැන්ගත හෙඩ්ෆෝන්</string>
+    <string name="dolby_eq_preset_title">පෙරසැකසුම</string>
+    <string name="dolby_eq_title">සමාකරණය</string>
+    <string name="dolby_headphones_title">හෙඩ්ෆෝන්</string>
+    <string name="dolby_ieq_off">ක්‍රියාවිරහිතයි</string>
+    <string name="dolby_level_off">ක්‍රියාවිරහිතයි</string>
+    <string name="dolby_preset_classical">පැරණි</string>
+    <string name="dolby_preset_flat">වෙනස් වීම් නැති</string>
+    <string name="dolby_preset_jazz">ජෑස්</string>
+    <string name="dolby_preset_pop">පොප්</string>
+    <string name="dolby_preset_rock">රොක්</string>
+    <string name="dolby_presets_delete_confirm">මකන්න</string>
+    <string name="dolby_profile_music">සංගීතය</string>
+    <string name="dolby_profile_voice">හඬ</string>
+    <string name="dolby_profile_work">කාර්යාලය</string>
+    <string name="dolby_sound_title">හඬ</string>
+    <string name="dolby_status_engine">යාන්ත්‍රණය</string>
+    <string name="dolby_tile_headphones">හෙඩ්ෆෝන්</string>
+    <string name="dolby_tile_speaker">ස්පීකරය</string>
+</resources>

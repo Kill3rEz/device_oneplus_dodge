@@ -31,9 +31,6 @@
     <string name="game_bar_color_cyan">Asulu</string>
     <string name="hbm_warning_title">Atentzione</string>
     <string name="hbm_btn_enable">Ativa</string>
-    <string name="ltpo_adaptive">Adativu</string>
-    <string name="ltpo_fixed">Fissu</string>
-    <string name="refresh_rate_auto">Automàticu</string>
     <string name="delete">Cantzella</string>
     <string name="delete_message">Nche boles bogare s\'elementu seletzionadu?</string>
     <string name="on">Ativu</string>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">Obriši sve</string>
+    <string name="app_profiles_default">Zadano</string>
+    <string name="audio_effects_mode_off">Isključeno</string>
+    <string name="calls_title">Pozivi</string>
+    <string name="dolby_device_bluetooth">Bluetooth</string>
+    <string name="dolby_device_other">Ostalo</string>
+    <string name="dolby_device_speaker">Zvučnik</string>
+    <string name="dolby_device_usb">USB audio</string>
+    <string name="dolby_device_wired">Žičane slušalice</string>
+    <string name="dolby_eq_preset_title">Zadana postavka</string>
+    <string name="dolby_eq_title">Ekvalizator</string>
+    <string name="dolby_headphones_title">Slušalice</string>
+    <string name="dolby_ieq_off">Isključeno</string>
+    <string name="dolby_level_off">Isključeno</string>
+    <string name="dolby_preset_classical">Klasična</string>
+    <string name="dolby_preset_flat">Ravno</string>
+    <string name="dolby_preset_jazz">Jazz</string>
+    <string name="dolby_preset_pop">Pop</string>
+    <string name="dolby_preset_rock">Rock</string>
+    <string name="dolby_presets_delete_confirm">Izbriši</string>
+    <string name="dolby_profile_music">Muzika</string>
+    <string name="dolby_profile_voice">Govorna</string>
+    <string name="dolby_profile_work">Posao</string>
+    <string name="dolby_sound_title">Zvuk</string>
+    <string name="dolby_status_engine">Program</string>
+    <string name="dolby_tile_headphones">Slušalice</string>
+    <string name="dolby_tile_speaker">Zvučnik</string>
+</resources>

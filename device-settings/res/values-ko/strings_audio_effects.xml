@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">모두 지우기</string>
+    <string name="app_profiles_default">기본</string>
+    <string name="audio_effects_mode_off">사용 안함</string>
+    <string name="calls_title">전화</string>
+    <string name="dolby_device_bluetooth">블루투스</string>
+    <string name="dolby_device_other">기타</string>
+    <string name="dolby_device_speaker">스피커</string>
+    <string name="dolby_device_usb">USB 오디오</string>
+    <string name="dolby_device_wired">유선 헤드폰</string>
+    <string name="dolby_eq_preset_title">미리 설정</string>
+    <string name="dolby_eq_title">이퀄라이저</string>
+    <string name="dolby_headphones_title">헤드폰</string>
+    <string name="dolby_ieq_off">사용 안함</string>
+    <string name="dolby_level_off">사용 안함</string>
+    <string name="dolby_preset_classical">클래식</string>
+    <string name="dolby_preset_flat">플랫</string>
+    <string name="dolby_preset_jazz">재즈</string>
+    <string name="dolby_preset_pop">팝</string>
+    <string name="dolby_preset_rock">록</string>
+    <string name="dolby_presets_delete_confirm">삭제</string>
+    <string name="dolby_profile_music">음악</string>
+    <string name="dolby_profile_voice">음성</string>
+    <string name="dolby_profile_work">직장</string>
+    <string name="dolby_sound_title">소리</string>
+    <string name="dolby_status_engine">엔진</string>
+    <string name="dolby_tile_headphones">헤드폰</string>
+    <string name="dolby_tile_speaker">스피커</string>
+</resources>

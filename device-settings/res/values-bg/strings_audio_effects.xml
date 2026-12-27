@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">Изчистване на всички</string>
+    <string name="app_profiles_default">По подразбиране</string>
+    <string name="audio_effects_mode_off">Изкл.</string>
+    <string name="calls_title">Обаждания</string>
+    <string name="dolby_device_bluetooth">Bluetooth</string>
+    <string name="dolby_device_other">Други</string>
+    <string name="dolby_device_speaker">Високоговорител</string>
+    <string name="dolby_device_usb">Аудиоустройство с USB</string>
+    <string name="dolby_device_wired">Слушалки с кабел</string>
+    <string name="dolby_eq_preset_title">Предварително зададено</string>
+    <string name="dolby_eq_title">Еквалайзер</string>
+    <string name="dolby_headphones_title">Слушалки</string>
+    <string name="dolby_ieq_off">Изкл.</string>
+    <string name="dolby_level_off">Изкл.</string>
+    <string name="dolby_preset_classical">Класическа музика</string>
+    <string name="dolby_preset_flat">Неутрално</string>
+    <string name="dolby_preset_jazz">Джаз</string>
+    <string name="dolby_preset_pop">Поп</string>
+    <string name="dolby_preset_rock">Рок</string>
+    <string name="dolby_presets_delete_confirm">Изтриване</string>
+    <string name="dolby_profile_music">Музика</string>
+    <string name="dolby_profile_voice">Глас</string>
+    <string name="dolby_profile_work">Служебни</string>
+    <string name="dolby_sound_title">Звук</string>
+    <string name="dolby_status_engine">Машина</string>
+    <string name="dolby_tile_headphones">Слушалки</string>
+    <string name="dolby_tile_speaker">Високоговорител</string>
+</resources>

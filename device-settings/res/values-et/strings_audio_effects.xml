@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">Tühjenda kõik</string>
+    <string name="app_profiles_default">Vaikeseade</string>
+    <string name="audio_effects_mode_off">Väljas</string>
+    <string name="calls_title">Kõned</string>
+    <string name="dolby_device_bluetooth">Bluetooth</string>
+    <string name="dolby_device_other">Muu</string>
+    <string name="dolby_device_speaker">Kõlar</string>
+    <string name="dolby_device_usb">USB-heli</string>
+    <string name="dolby_device_wired">Juhtmega kõrvaklapid</string>
+    <string name="dolby_eq_preset_title">Eelseadistus</string>
+    <string name="dolby_eq_title">Ekvalaiser</string>
+    <string name="dolby_headphones_title">Kõrvaklapid</string>
+    <string name="dolby_ieq_off">Väljas</string>
+    <string name="dolby_level_off">Väljas</string>
+    <string name="dolby_preset_classical">Klassikaline</string>
+    <string name="dolby_preset_flat">Lame</string>
+    <string name="dolby_preset_jazz">Džäss</string>
+    <string name="dolby_preset_pop">Pop</string>
+    <string name="dolby_preset_rock">Rokk</string>
+    <string name="dolby_presets_delete_confirm">Kustuta</string>
+    <string name="dolby_profile_music">Muusika</string>
+    <string name="dolby_profile_voice">Hääl</string>
+    <string name="dolby_profile_work">Töö</string>
+    <string name="dolby_sound_title">Heli</string>
+    <string name="dolby_status_engine">Kõnesünteesi mootor</string>
+    <string name="dolby_tile_headphones">Kõrvaklapid</string>
+    <string name="dolby_tile_speaker">Kõlar</string>
+</resources>

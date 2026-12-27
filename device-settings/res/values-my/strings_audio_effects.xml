@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">အားလုံးရှင်းရန်</string>
+    <string name="app_profiles_default">မူရင်း</string>
+    <string name="audio_effects_mode_off">ပိတ်</string>
+    <string name="calls_title">ခေါ်ဆိုမှုများ</string>
+    <string name="dolby_device_bluetooth">ဘလူးတုသ်</string>
+    <string name="dolby_device_other">အခြား</string>
+    <string name="dolby_device_speaker">စပီကာ</string>
+    <string name="dolby_device_usb">USB အသံ</string>
+    <string name="dolby_device_wired">ကြိုးတပ် နားကြပ်</string>
+    <string name="dolby_eq_preset_title">ကြိုတင်သတ်မှတ်ချက်</string>
+    <string name="dolby_eq_title">အသံညှိကိရိယာ</string>
+    <string name="dolby_headphones_title">နားကြပ်</string>
+    <string name="dolby_ieq_off">ပိတ်</string>
+    <string name="dolby_level_off">ပိတ်</string>
+    <string name="dolby_preset_classical">ဂန္ထဝင်</string>
+    <string name="dolby_preset_flat">တစ်ပြေးညီ</string>
+    <string name="dolby_preset_jazz">ဂျက်ဇ်</string>
+    <string name="dolby_preset_pop">ပေါ့ပ်</string>
+    <string name="dolby_preset_rock">ရော့ခ်</string>
+    <string name="dolby_presets_delete_confirm">ဖျက်ရန်</string>
+    <string name="dolby_profile_music">Music</string>
+    <string name="dolby_profile_voice">အသံ</string>
+    <string name="dolby_profile_work">အလုပ်သုံး</string>
+    <string name="dolby_sound_title">အသံ</string>
+    <string name="dolby_status_engine">အင်ဂျင်</string>
+    <string name="dolby_tile_headphones">နားကြပ်</string>
+    <string name="dolby_tile_speaker">စပီကာ</string>
+</resources>

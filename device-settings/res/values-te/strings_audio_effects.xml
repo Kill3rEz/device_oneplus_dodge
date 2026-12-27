@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">అన్నీ క్లియర్ చేయండి</string>
+    <string name="app_profiles_default">ఆటోమేటిక్ సెట్టింగ్</string>
+    <string name="audio_effects_mode_off">ఆఫ్</string>
+    <string name="calls_title">కాల్స్</string>
+    <string name="dolby_device_bluetooth">బ్లూటూత్</string>
+    <string name="dolby_device_other">ఇతరం</string>
+    <string name="dolby_device_speaker">స్పీకర్</string>
+    <string name="dolby_device_usb">USB ఆడియో</string>
+    <string name="dolby_device_wired">వైర్ ఉన్న హెడ్‌ఫోన్స్</string>
+    <string name="dolby_eq_preset_title">ప్రీసెట్</string>
+    <string name="dolby_eq_title">ఈక్వలైజర్</string>
+    <string name="dolby_headphones_title">హెడ్‌ఫోన్స్</string>
+    <string name="dolby_ieq_off">ఆఫ్</string>
+    <string name="dolby_level_off">ఆఫ్</string>
+    <string name="dolby_preset_classical">క్లాసికల్</string>
+    <string name="dolby_preset_flat">ఫ్లాట్</string>
+    <string name="dolby_preset_jazz">జాజ్</string>
+    <string name="dolby_preset_pop">పాప్</string>
+    <string name="dolby_preset_rock">రాక్</string>
+    <string name="dolby_presets_delete_confirm">తొలగించండి</string>
+    <string name="dolby_profile_music">మ్యూజిక్</string>
+    <string name="dolby_profile_voice">వాయిస్</string>
+    <string name="dolby_profile_work">వర్క్ యాప్‌లు</string>
+    <string name="dolby_sound_title">సౌండ్</string>
+    <string name="dolby_status_engine">ఇంజిన్</string>
+    <string name="dolby_tile_headphones">హెడ్‌ఫోన్స్</string>
+    <string name="dolby_tile_speaker">స్పీకర్</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">সব মুছে দিন</string>
+    <string name="app_profiles_default">ডিফল্ট</string>
+    <string name="audio_effects_mode_off">বন্ধ আছে</string>
+    <string name="calls_title">কল</string>
+    <string name="dolby_device_bluetooth">ব্লুটুথ</string>
+    <string name="dolby_device_other">অন্যান্য</string>
+    <string name="dolby_device_speaker">স্পিকার</string>
+    <string name="dolby_device_usb">USB অডিও</string>
+    <string name="dolby_device_wired">তারযুক্ত হেডফোন</string>
+    <string name="dolby_eq_preset_title">প্রিসেট</string>
+    <string name="dolby_eq_title">ইকুয়ালাইজার</string>
+    <string name="dolby_headphones_title">হেডফোন</string>
+    <string name="dolby_ieq_off">বন্ধ আছে</string>
+    <string name="dolby_level_off">বন্ধ আছে</string>
+    <string name="dolby_preset_classical">ধ্রুপদী</string>
+    <string name="dolby_preset_flat">ফ্ল্যাট</string>
+    <string name="dolby_preset_jazz">জ্যাজ</string>
+    <string name="dolby_preset_pop">পপ</string>
+    <string name="dolby_preset_rock">রক</string>
+    <string name="dolby_presets_delete_confirm">মুছুন</string>
+    <string name="dolby_profile_music">সংগীত</string>
+    <string name="dolby_profile_voice">ভয়েস</string>
+    <string name="dolby_profile_work">অফিস</string>
+    <string name="dolby_sound_title">সাউন্ড</string>
+    <string name="dolby_status_engine">ইঞ্জিন</string>
+    <string name="dolby_tile_headphones">হেডফোন</string>
+    <string name="dolby_tile_speaker">স্পিকার</string>
+</resources>

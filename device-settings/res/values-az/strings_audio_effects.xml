@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">Hamısını silin</string>
+    <string name="app_profiles_default">Defolt</string>
+    <string name="audio_effects_mode_off">Deaktiv</string>
+    <string name="calls_title">Zənglər</string>
+    <string name="dolby_device_bluetooth">Bluetooth</string>
+    <string name="dolby_device_other">Digər</string>
+    <string name="dolby_device_speaker">Dinamik</string>
+    <string name="dolby_device_usb">USB audio</string>
+    <string name="dolby_device_wired">Simli qulaqlıq</string>
+    <string name="dolby_eq_preset_title">Hazır ayar</string>
+    <string name="dolby_eq_title">Ekvalayzer</string>
+    <string name="dolby_headphones_title">Qulaqlıqlar</string>
+    <string name="dolby_ieq_off">Deaktiv</string>
+    <string name="dolby_level_off">Deaktiv</string>
+    <string name="dolby_preset_classical">Klassik</string>
+    <string name="dolby_preset_flat">Sabit</string>
+    <string name="dolby_preset_jazz">Caz</string>
+    <string name="dolby_preset_pop">Pop</string>
+    <string name="dolby_preset_rock">Rok</string>
+    <string name="dolby_presets_delete_confirm">Silin</string>
+    <string name="dolby_profile_music">Musiqi</string>
+    <string name="dolby_profile_voice">Səs</string>
+    <string name="dolby_profile_work">İş</string>
+    <string name="dolby_sound_title">Səs</string>
+    <string name="dolby_status_engine">Mühərrik</string>
+    <string name="dolby_tile_headphones">Qulaqlıqlar</string>
+    <string name="dolby_tile_speaker">Dinamik</string>
+</resources>

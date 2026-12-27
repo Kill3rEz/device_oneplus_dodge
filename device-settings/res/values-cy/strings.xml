@@ -36,9 +36,6 @@
     <string name="game_bar_color_cyan">Gwyrddlas</string>
     <string name="hbm_warning_title">Rhybudd</string>
     <string name="hbm_btn_enable">Galluogi</string>
-    <string name="ltpo_adaptive">Addasol</string>
-    <string name="ltpo_fixed">Sefydlog</string>
-    <string name="refresh_rate_auto">Awto</string>
     <string name="delete">Dileu</string>
     <string name="delete_message">Tynnu\'r eitem dan sylw?</string>
     <string name="on">Ymlaen</string>

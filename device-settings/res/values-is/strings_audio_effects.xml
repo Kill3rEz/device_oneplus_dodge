@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_profiles_clear_all">Hreinsa allt</string>
+    <string name="app_profiles_default">Sjálfgefið</string>
+    <string name="audio_effects_mode_off">Slökkt</string>
+    <string name="calls_title">Símtöl</string>
+    <string name="dolby_device_bluetooth">Bluetooth</string>
+    <string name="dolby_device_other">Annað</string>
+    <string name="dolby_device_speaker">Hátalari</string>
+    <string name="dolby_device_usb">USB-hljóð</string>
+    <string name="dolby_device_wired">Heyrnartól með snúru</string>
+    <string name="dolby_eq_preset_title">Forstilling</string>
+    <string name="dolby_eq_title">Tónjafnari</string>
+    <string name="dolby_headphones_title">Heyrnartól</string>
+    <string name="dolby_ieq_off">Slökkt</string>
+    <string name="dolby_level_off">Slökkt</string>
+    <string name="dolby_preset_classical">Klassík</string>
+    <string name="dolby_preset_flat">Flatt</string>
+    <string name="dolby_preset_jazz">Djass</string>
+    <string name="dolby_preset_pop">Popp</string>
+    <string name="dolby_preset_rock">Rokk</string>
+    <string name="dolby_presets_delete_confirm">Eyða</string>
+    <string name="dolby_profile_music">Tónlist</string>
+    <string name="dolby_profile_voice">Tal</string>
+    <string name="dolby_profile_work">Vinna</string>
+    <string name="dolby_sound_title">Hljóð</string>
+    <string name="dolby_status_engine">Vél</string>
+    <string name="dolby_tile_headphones">Heyrnartól</string>
+    <string name="dolby_tile_speaker">Hátalari</string>
+</resources>
