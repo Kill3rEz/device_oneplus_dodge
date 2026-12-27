@@ -55,14 +55,28 @@
     <string name="notification_slider_ringer_vibrate">Vibrate</string>
     <string name="notification_slider_ringer_silent">Silent</string>
 
-    <!-- Vibration & Haptics -->
-    <string name="vibration_category_title">Vibration &amp; Haptics</string>
-    <string name="haptic_profile_title">Haptic profile</string>
-    <string name="haptic_profile_op13crisp">OnePlus 13 Crisp (Stock - Default)</string>
-    <string name="haptic_profile_op13gentle">OnePlus 13 Gentle (Soft)</string>
-    <string name="haptic_profile_yaap_gentle">YAAP Gentle</string>
-    <string name="haptic_profile_yaap_crisp">YAAP Crisp</string>
-    <string name="haptic_profile_richtap">RichTap Standard</string>
+    <!-- O-Haptics -->
+    <string name="ohaptics_title" translatable="false">O-Haptics</string>
+    <string name="haptics_category_title">Haptics</string>
+    <string name="ohaptics_entry_summary_on">On · %1$s</string>
+    <string name="ohaptics_entry_summary_off">System haptics off</string>
+    <string name="ohaptics_touch_category_title">Touch</string>
+    <string name="ohaptics_vibration_category_title">Vibration</string>
+    <string name="ohaptics_summary">All-new haptics mimic the feel of real materials and natural interactions for a true-to-life, immersive experience.</string>
+    <string name="system_haptics_title">System haptics</string>
+    <string name="system_haptics_summary">Haptic feedback for touches, swipes and system controls</string>
+    <string name="haptic_intensity_title">Haptic intensity</string>
+    <string name="haptic_intensity_summary">Touches, gestures and keyboard</string>
+    <string name="haptic_style_title">How touches feel</string>
+    <string name="haptic_style_crisp">Crisp</string>
+    <string name="haptic_style_gentle">Gentle</string>
+    <string name="haptic_style_richtap">RichTap</string>
+    <string name="haptic_strength_light">Light</string>
+    <string name="haptic_strength_strong">Strong</string>
+    <string name="keyboard_haptics_title">Keypresses</string>
+    <string name="keyboard_haptics_summary">Vibrate when typing on the keyboard</string>
+    <string name="vibration_intensity_title">Vibration intensity</string>
+    <string name="vibration_intensity_summary">Calls, notifications and alarms</string>
 
     <!-- Gaming category -->
     <string name="gaming_category_title">Gaming</string>
@@ -79,13 +93,13 @@
     <string name="bypass_charging_category_title" translatable="false">@string/bypass_charging_title</string>
     <string name="bypass_charging_title">Bypass charging</string>
     <string name="bypass_charging_summary">Supply power directly to the phone</string>
-    <string name="bypass_charging_info_title">Bypass charging supplies power directly to the board, instead of the battery, helping to reduce device heat, when running demanding applications like games.</string>
+    <string name="bypass_charging_info_title">Powers the phone straight from the charger instead of the battery, so it stays cooler in games.</string>
     <string name="bypass_charging_unavailable">Bypass charging is not supported on this device</string>
     <string name="bypass_charging_enabled">Enabled</string>
     <string name="bypass_charging_disabled">Disabled</string>
-    <string name="bypass_charging_error">It was not possible to change Bypass Charging status. Please, try again later.</string>
+    <string name="bypass_charging_error">Couldn\'t change bypass charging. Try again.</string>
     <string name="bypass_charging_target_title">Target level</string>
-    <string name="bypass_charging_target_summary">Battery will charge until it reaches target level, then bypass charging will be activated.</string>
+    <string name="bypass_charging_target_summary">Charges to this level first, then switches to bypass charging.</string>
     <string name="bypass_charging_waiting">Waiting for target level</string>
     <string name="bypass_charging_waiting_for_target">Waiting to reach %d%%</string>
     <string name="bypass_charging_waiting_for_app">Waiting to reach %2$d%% for %1$s</string>
@@ -93,14 +107,10 @@
     <string name="bypass_charging_progress">Charging: %1$d%% / %2$d%%</string>
     <string name="bypass_charging_progress_for_app">Charging for %3$s: %1$d%% / %2$d%%</string>
     <string name="bypass_charging_progress_for_app_fallback">Charging for app: %1$d%% / %2$d%%</string>
-    <string name="bypass_charging_app_picker_title">Auto-enable bypass charging for the following apps</string>
-    <string name="add_bypass_charging_package_title">Add app to the bypass list</string>
+    <string name="bypass_charging_app_picker_title">Turn on bypass charging for these apps</string>
+    <string name="add_bypass_charging_package_title">Add app</string>
     <string name="bypass_app_monitor_title">Bypass charging monitor service</string>
-    <string name="bypass_app_monitor_desc">Checking if bypass charging should be enabled for currently active app</string>
-    <string name="bypass_notification_title">Bypass charging on</string>
-    <string name="bypass_notification_text">Running on the charger. The battery stays at %1$d%%.</string>
-    <string name="bypass_notification_app">Running on the charger while %1$s is open.</string>
-    <string name="bypass_notification_turn_off">Turn off</string>
+    <string name="bypass_app_monitor_desc">Turns on bypass charging when a listed app is open</string>
     <!-- Bypass notification text -->
     <string name="bypass_notif_idle">Status: idle</string>
     <!-- Global ON -->
@@ -143,7 +153,7 @@
 
     <!-- GameBar -->
     <string name="game_bar_title">GameBar</string>
-    <string name="game_bar_summary">Enable the system overlay (FPS, Temp, etc.)</string>
+    <string name="game_bar_summary">Show FPS, temperature and usage on screen</string>
     <string name="overlay_permission_required">Overlay permission is required</string>
     <string name="overlay_permission_granted">Overlay permission granted</string>
     <string name="overlay_permission_denied">Overlay permission denied</string>
@@ -253,17 +263,17 @@
 
     <!-- One-Pulse PWM (Classic) mode -->
     <string name="onepulse_pwm_mode_title">One-Pulse PWM</string>
-    <string name="onepulse_pwm_mode_summary">Enable One-Pulse (high frequency) PWM to reduce display flicker at mid or high brightness levels</string>
+    <string name="onepulse_pwm_mode_summary">Reduces flicker at medium and high brightness</string>
 
     <!-- HBM -->
     <string name="hbm_category_title" translatable="false">@string/hbm_title</string>
     <string name="hbm_title">HBM</string>
-    <string name="hbm_summary">High Brightness Mode</string>
+    <string name="hbm_summary">High brightness mode</string>
     <string name="sunlight_boost_title">Auto sunlight boost</string>
-    <string name="sunlight_boost_summary">Boost to peak panel brightness in direct sunlight (above 40,000 lux), like stock. Releases below 20,000 lux</string>
-    <string name="hbm_unavailable">High Brightness Mode is not supported on this device</string>
+    <string name="sunlight_boost_summary">Goes to peak brightness in direct sunlight and back when it gets darker</string>
+    <string name="hbm_unavailable">High brightness mode isn\'t supported on this device</string>
     <string name="hbm_warning_title">Warning</string>
-    <string name="hbm_warning_summary">HBM accelerates cumulative panel degradation. So use it only when necessary and for short periods of time.\n</string>
+    <string name="hbm_warning_summary">High brightness wears the screen faster. Use it only when you need it.</string>
     <string name="hbm_btn_enable">Enable</string>
     <string name="hbm_warning_dont_show_again">Don\'t show this warning again</string>
 
@@ -276,15 +286,15 @@
     <!-- Refresh Rate Settings -->
     <string name="refresh_rate_title">Refresh rate</string>
     <string name="refresh_rate_app_title">Per-App Refresh Rate</string>
-    <string name="refresh_rate_app_summary">Customize refresh rate per application</string>
+    <string name="refresh_rate_app_summary">Set a refresh rate for each app</string>
     <string name="refresh_rate_settings">Display Refresh Rate</string>
     <string name="refresh_rate_global_title">Global Refresh Rate</string>
     <string name="refresh_rate_global_summary">Default refresh rate for all apps</string>
     <string name="refresh_rate_overrides_title">Per-App Overrides</string>
     <string name="refresh_rate_app_title_dialog">Select Refresh Rate</string>
-    <string name="no_app_overrides">No app-specific overrides configured</string>
+    <string name="no_app_overrides">No apps added</string>
     <string name="ltpo_title">LTPO (adaptive refresh rate)</string>
-    <string name="ltpo_summary">Allow the panel to self-refresh at low rates (down to 1 Hz) when the screen is idle, saving power</string>
+    <string name="ltpo_summary">Lets the screen drop to 1 Hz when nothing is moving, to save battery</string>
     <string name="ltpo_tile_label">LTPO</string>
     <string name="ltpo_tile_description">Toggle adaptive (LTPO) refresh rate</string>
     <string name="ltpo_adaptive">Adaptive</string>
@@ -305,4 +315,245 @@
     <string name="on">On</string>
     <string name="off">Off</string>
 
+
+    <!-- O-Reality audio (OPlus AudioX) -->
+    <string name="oreality_title">O-Reality audio</string>
+    <string name="oreality_enable_summary">Enhance the sound of speakers and headphones</string>
+    <string name="oreality_unavailable">Audio effects aren\'t available right now</string>
+    <string name="oreality_mode_title">Sound effect</string>
+    <string name="oreality_mode_smart">Smart</string>
+    <string name="oreality_mode_immersive">Immersive</string>
+    <string name="oreality_mode_fidelity">Fidelity</string>
+    <string name="oreality_mode_custom">Custom</string>
+    <string name="oreality_eq_title">Equalizer</string>
+    <string name="oreality_eq_preset_title">Preset</string>
+    <string name="oreality_preset_custom">Custom</string>
+    <string name="oreality_preset_pop">Pop</string>
+    <string name="oreality_preset_rock">Rock</string>
+    <string name="oreality_preset_electronic">Electronic</string>
+    <string name="oreality_preset_classical">Classical</string>
+    <string name="oreality_preset_vocal">Vocal enhancement</string>
+    <string name="oreality_preset_bass">Bass boost</string>
+    <string name="oreality_preset_treble">Treble boost</string>
+
+    <!-- Home -->
+    <string name="hub_section_screen">Screen</string>
+    <string name="hub_section_sound">Sound &amp; touch</string>
+    <string name="hub_section_performance">Performance</string>
+    <string name="hub_display_summary">Brightness boost, PWM dimming, AOD</string>
+    <string name="hub_alert_slider_summary">Alert slider positions</string>
+    <string name="hub_cpu_summary">Frequencies, governors, cores, ZRAM</string>
+    <string name="hub_gpu_summary">Frequencies, governor, live load</string>
+    <string name="hub_charging_title">Charging</string>
+    <string name="hub_charging_fast">Fast charging on</string>
+    <string name="hub_charging_standard">Standard charging</string>
+
+    <!-- Display and charging pages -->
+    <string name="brightness_category_title">Brightness</string>
+    <string name="panel_category_title">Panel</string>
+    <string name="charging_speed_title">Speed</string>
+    <string name="charging_health_title">Battery health</string>
+
+    <!-- Auto brightness -->
+    <string name="ab_title">Auto brightness</string>
+    <string name="ab_settings_summary">Curve, speed, sensitivity and transitions</string>
+    <string name="ab_entry_on">On</string>
+    <string name="ab_entry_off">Off</string>
+    <string name="ab_hero_live">%1$s lux · screen at %2$d%%</string>
+    <string name="ab_hero_off">Auto brightness is off</string>
+    <string name="ab_hero_detail">Changes apply right away</string>
+    <string name="ab_enable_title">Adaptive brightness</string>
+    <string name="ab_enable_summary">Adjust the screen to the light around you</string>
+    <string name="ab_default">Default: %1$s</string>
+
+    <string name="ab_curve_title">Brightness curve</string>
+    <string name="ab_curve_dimmer">Dimmer</string>
+    <string name="ab_curve_stock">Stock</string>
+    <string name="ab_curve_brighter">Brighter</string>
+    <string name="ab_curve_dark">In the dark</string>
+    <string name="ab_curve_dark_summary">Night and dim rooms, below 5 lux</string>
+    <string name="ab_curve_indoor">Indoors</string>
+    <string name="ab_curve_indoor_summary">Lit rooms and offices, 50 to 300 lux</string>
+    <string name="ab_curve_outdoor">Outdoors</string>
+    <string name="ab_curve_outdoor_summary">Daylight and sun, above 3000 lux</string>
+
+    <string name="ab_response_title">Response</string>
+    <string name="ab_response_relaxed">Relaxed</string>
+    <string name="ab_response_balanced">Balanced</string>
+    <string name="ab_response_quick">Quick</string>
+    <string name="ab_brighten_debounce">Brighten delay</string>
+    <string name="ab_brighten_debounce_summary">How long the light must stay brighter before the screen follows</string>
+    <string name="ab_darken_debounce">Dim delay</string>
+    <string name="ab_darken_debounce_summary">How long the light must stay darker before the screen follows</string>
+    <string name="ab_horizon_short">Short light average</string>
+    <string name="ab_horizon_short_summary">Higher values ignore brief shadows and flicker</string>
+    <string name="ab_horizon_long">Long light average</string>
+    <string name="ab_horizon_long_summary">Higher values make the screen settle more slowly</string>
+    <string name="ab_sensor_rate">Sensor rate</string>
+    <string name="ab_sensor_rate_summary">How often the light sensor is read</string>
+
+    <string name="ab_sensitivity_title">Sensitivity</string>
+    <string name="ab_brighten_min">Minimum rise</string>
+    <string name="ab_brighten_min_summary">Ignore brighter light below this change</string>
+    <string name="ab_darken_min">Minimum drop</string>
+    <string name="ab_darken_min_summary">Ignore darker light below this change</string>
+    <string name="ab_brighten_scale">Brighten threshold</string>
+    <string name="ab_brighten_scale_summary">Higher values make the screen brighten less often</string>
+    <string name="ab_darken_scale">Dim threshold</string>
+    <string name="ab_darken_scale_summary">Higher values make the screen dim less often</string>
+    <string name="ab_level_threshold">Screen change threshold</string>
+    <string name="ab_level_threshold_summary">Skip brightness changes smaller than this</string>
+
+    <string name="ab_transitions_title">Transitions</string>
+    <string name="ab_ramp_increase">Brighten speed</string>
+    <string name="ab_ramp_increase_summary">How fast the screen rises to a new level</string>
+    <string name="ab_ramp_decrease">Dim speed</string>
+    <string name="ab_ramp_decrease_summary">How fast the screen falls to a new level</string>
+    <string name="ab_ramp_increase_max">Longest brighten</string>
+    <string name="ab_ramp_increase_max_summary">Upper limit for one brightening transition</string>
+    <string name="ab_ramp_decrease_max">Longest dim</string>
+    <string name="ab_ramp_decrease_max_summary">Upper limit for one dimming transition</string>
+
+    <string name="ab_learning_title">Learning</string>
+    <string name="ab_memory">Remember my adjustments</string>
+    <string name="ab_memory_summary">How long your brightness slider changes are kept</string>
+    <string name="ab_memory_default">System default</string>
+    <string name="ab_forget">Forget my adjustments</string>
+    <string name="ab_forget_summary">Clear what was learned from the brightness slider</string>
+    <string name="ab_reset">Reset auto brightness</string>
+    <string name="ab_reset_summary">Go back to the stock curve and timings</string>
+    <string name="ab_note">Delays and thresholds decide when the screen reacts. Transitions decide how fast it changes.</string>
+
+    <!-- Kernel manager -->
+    <string name="kernel_cpu_title">CPU &amp; memory</string>
+    <string name="kernel_gpu_title">GPU</string>
+    <string name="kernel_live_title">Live</string>
+    <string name="kernel_frequency_title">Frequency</string>
+    <string name="kernel_general_title">General</string>
+    <string name="kernel_unavailable">Unavailable</string>
+    <string name="kernel_write_failed">Couldn\'t apply this value</string>
+    <string name="kernel_cores_online">%1$d of %2$d cores online</string>
+    <string name="kernel_cpu_usage">CPU load</string>
+    <string name="kernel_cpu_usage_now">%1$d%% load</string>
+    <string name="kernel_cluster_little">Little</string>
+    <string name="kernel_cluster_big">Big</string>
+    <string name="kernel_cluster_prime">Prime</string>
+    <string name="kernel_cluster_cpu">CPU</string>
+    <string name="kernel_cluster_offline">Offline</string>
+    <string name="kernel_cpu_min_title">Minimum frequency</string>
+    <string name="kernel_cpu_max_title">Maximum frequency</string>
+    <string name="kernel_cpu_max_limited">%1$s · limited to %2$s by heat</string>
+    <string name="kernel_cpu_governor_title">Governor</string>
+    <string name="kernel_core_control_title">Core control</string>
+    <string name="kernel_core_control_note">Turning off cores saves battery but slows down heavy tasks. CPU 0 always stays on.</string>
+    <string name="kernel_core_title">CPU %1$d</string>
+    <string name="kernel_core_offline">Offline</string>
+    <string name="kernel_zram_title">ZRAM</string>
+    <string name="kernel_zram_status_title">Current</string>
+    <string name="kernel_zram_disabled">Disabled</string>
+    <string name="kernel_zram_applying">Applying…</string>
+    <string name="kernel_zram_algorithm_title">Compression</string>
+    <string name="kernel_zram_apply">Apply ZRAM</string>
+    <string name="kernel_zram_apply_summary">Background apps may restart</string>
+    <string name="kernel_zram_apply_none">No changes to apply</string>
+    <string name="kernel_gpu_usage">GPU load</string>
+    <string name="kernel_gpu_usage_now">%1$d%% load</string>
+    <string name="kernel_gpu_thermal_level">Thermal level</string>
+    <string name="kernel_gpu_min_title">Minimum frequency</string>
+    <string name="kernel_gpu_max_title">Maximum frequency</string>
+    <string name="kernel_gpu_governor_title">Governor</string>
+    <string name="kernel_gpu_bus_split">Bus split</string>
+    <string name="kernel_gpu_bus_split_summary">Scale the memory bus separately from the GPU</string>
+    <string name="kernel_apply_on_boot_title">Apply at boot</string>
+    <string name="kernel_apply_on_boot_summary">Keep these values after restarting</string>
+    <string name="kernel_reset_title">Reset to defaults</string>
+    <string name="kernel_reset_summary">Go back to stock frequencies, governors, cores and ZRAM</string>
+    <string name="kernel_reset_confirm">Reset all CPU, GPU and ZRAM settings?</string>
+    <string name="kernel_reset_button">Reset</string>
+    <string name="kernel_note">Low limits slow the phone down and high limits make it run hot. Thermal limits still apply.</string>
+
+    <string name="parts_write_failed">Couldn\'t apply this setting</string>
+    <string name="parts_unavailable">Unavailable</string>
+    <!-- USB OTG -->
+    <string name="usb_otg_title">USB OTG</string>
+    <string name="usb_otg_summary">Use USB drives, keyboards and other accessories</string>
+    <string name="parts_reset_button">Reset</string>
+    <string name="parts_percent">%1$d%%</string>
+
+    <!-- Display Saturation -->
+    <string name="saturation_title">Display saturation</string>
+    <string name="saturation_summary">Make colors more or less vivid</string>
+    <string name="saturation_decrease">−5%</string>
+    <string name="saturation_increase">+5%</string>
+    <string name="parts_clear_speaker_summary">Push water and dust out of the speaker</string>
+    <!-- Clear Speaker -->
+    <string name="clear_speaker_title">Clear Speaker</string>
+    <string name="speaker_cycle_summary">Plays a 30-second tone to push water and dust out of the speaker. Uses your media volume.</string>
+    <string name="speaker_unavailable">Couldn\'t play the tone</string>
+    <string name="speaker_start">Start</string>
+    <string name="speaker_stop">Stop</string>
+    <string name="speaker_remaining">%1$d s remaining</string>
+
+    <!-- Hub additions -->
+    <string name="hub_tweaks_summary">Swappiness, I/O scheduler, TCP</string>
+
+    <!-- Charging: battery status and sharing -->
+    <string name="battery_info_title">Battery</string>
+    <string name="battery_level">Level</string>
+    <string name="battery_health">Health</string>
+    <string name="battery_capacity_left">Capacity left</string>
+    <string name="battery_cycles">Charge cycles</string>
+    <string name="battery_temperature">Temperature</string>
+    <string name="battery_voltage">Voltage</string>
+    <string name="battery_current">Current</string>
+    <string name="battery_status_charging">Charging</string>
+    <string name="battery_status_full">Full</string>
+    <string name="battery_status_not_charging">Not charging</string>
+    <string name="battery_status_discharging">On battery</string>
+    <string name="battery_health_good">Good</string>
+    <string name="battery_health_overheat">Overheating</string>
+    <string name="battery_health_cold">Too cold</string>
+    <string name="battery_health_bad">Needs service</string>
+    <string name="battery_health_unknown">Unknown</string>
+    <string name="charging_sharing_title">Share power</string>
+    <string name="powershare_title">Reverse wireless charging</string>
+    <string name="powershare_summary">Charge earbuds, a watch or another phone placed on the back</string>
+
+    <!-- Display additions -->
+    <string name="color_category_title">Color</string>
+    <string name="touch_category_title">Touch</string>
+    <string name="touch_high_polling_title">High touch polling rate</string>
+    <string name="touch_high_polling_summary">Faster touch response in games. Uses slightly more battery</string>
+    <string name="touch_glove_title">Glove mode</string>
+    <string name="touch_glove_summary">Use the screen while wearing thin gloves</string>
+    <string name="screen_off_category_title">Pocket</string>
+    <string name="pocket_mode_title">Pocket mode</string>
+    <string name="pocket_mode_summary">Prevents accidental touches in a pocket or bag</string>
+
+    <!-- Kernel tweaks -->
+    <string name="tweak_title">Memory &amp; network</string>
+    <string name="tweak_note">System default keeps the phone\'s own values. Switching back to it takes effect after a restart.</string>
+    <string name="tweak_default">System default</string>
+    <string name="tweak_on">On</string>
+    <string name="tweak_off">Off</string>
+    <string name="tweak_kb">%1$d KB</string>
+    <string name="tweak_memory_title">Memory</string>
+    <string name="tweak_swappiness">Swappiness</string>
+    <string name="tweak_mglru">Multi-gen LRU</string>
+    <string name="tweak_storage_title">Storage</string>
+    <string name="tweak_io_sched">I/O scheduler</string>
+    <string name="tweak_read_ahead">Read-ahead</string>
+    <string name="tweak_network_title">Network</string>
+    <string name="tweak_tcp">TCP congestion control</string>
+    <string name="tweak_reset">Reset to defaults</string>
+    <string name="tweak_reset_summary">Go back to system defaults</string>
+    <string name="tweak_reset_confirm">Reset memory, storage and network settings? Defaults return after a restart.</string>
+
+    <!-- Home tabs (liquid glass bar) -->
+    <string name="tab_display">Display</string>
+    <string name="tab_sound">Sound</string>
+    <string name="tab_performance">Performance</string>
+    <string name="tab_battery">Battery</string>
+    <string name="tab_expand">Show all tabs</string>
+    <string name="hub_haptics_summary">Vibration style and strength</string>
 </resources>

@@ -14,9 +14,7 @@ on boot
     chmod 0666 /sys/kernel/oplus_display/aod_light_mode_set
     chown system system /sys/kernel/oplus_display/write_panel_reg
     chmod 0666 /sys/kernel/oplus_display/write_panel_reg
-    # Panel test-TE counter (real DDIC refresh rate), read by SurfaceFlinger's
-    # "Show refresh rate" overlay. Its irq is armed only while that overlay
-    # polls, see sys.sf.panel_te below.
+    # Panel test-TE counter
     chown system system /sys/kernel/oplus_display/test_te
     chmod 0664 /sys/kernel/oplus_display/test_te
     # ADFR min fps request (0 = dynamic LTPO, N = fixed); written by
@@ -24,16 +22,14 @@ on boot
     chown system system /sys/kernel/oplus_display/min_fps
     chmod 0664 /sys/kernel/oplus_display/min_fps
 
-# SurfaceFlinger sets sys.sf.panel_te while its refresh rate overlay polls
-# the panel. The test-TE irq fires on every refresh, so keep it off otherwise.
+# Arm the test-TE irq only while the overlay polls it
 on property:sys.sf.panel_te=1
     write /sys/kernel/oplus_display/test_te 1
 
 on property:sys.sf.panel_te=0
     write /sys/kernel/oplus_display/test_te 0
 
-# A framework restart brings back cameraserver and audioserver but not the
-# camera provider. Its shake detector keeps a dead sensorservice connection
-# and spins a prime core until the next reboot, so restart it with zygote.
-on property:init.svc.zygote=restarting
-    restart vendor.camera-provider
+# Kernel manager: the boot restore waits for the QTI post-boot script, which
+# rewrites the governors and builds zram0 itself.
+on property:vendor.post_boot.parsed=1
+    setprop sys.device_settings.post_boot_done 1

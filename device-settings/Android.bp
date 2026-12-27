@@ -10,6 +10,7 @@ android_app {
     srcs: [
         "src/**/*.java",
         "src/**/*.kt",
+        "src/com/oplus/audio/effectcenter/*.aidl",
     ],
     resource_dirs: ["res"],
     certificate: "platform",
@@ -17,11 +18,11 @@ android_app {
     system_ext_specific: true,
     privileged: true,
     init_rc: ["init.device.settings.rc"],
+    overrides: ["XiaomiDolby"],
 
     static_libs: [
         "ax_compose",
         "SettingsLib",
-        "org.lineageos.platform.internal",
         "androidx.activity_activity-compose",
         "androidx.core_core-ktx",
         "androidx.appcompat_appcompat",
@@ -35,11 +36,13 @@ android_app {
         "androidx.compose.material_material-icons-extended",
         "androidx.compose.runtime_runtime",
         "androidx.compose.ui_ui",
-        "androidx.navigation_navigation-compose",
+        "androidx.graphics_graphics-shapes",
         "androidx.lifecycle_lifecycle-runtime-compose",
         "androidx.preference_preference",
         "kotlinx-coroutines-core",
         "kotlin-stdlib",
+        "vendor.aospa.powershare-V1-java",
+        "//hardware/oplus:vendor.oplus.hardware.touch-V2-java",
     ],
 
     kotlincflags: [
@@ -50,6 +53,8 @@ android_app {
 
     required: [
         "privapp-permissions-device_settings.xml",
+        "init.kernel_manager.zram.sh",
+        "init.kernel_manager.swappiness.sh",
     ],
 
     optimize: {

@@ -22,8 +22,6 @@ import android.os.UserHandle;
 import android.os.Vibrator;
 import android.util.Log;
 
-import lineageos.providers.LineageSettings;
-
 import org.lineageos.device.settings.utils.FileUtils;
 import org.lineageos.device.settings.Constants;
 
@@ -108,17 +106,6 @@ public abstract class SliderControllerBase {
         if (mVibrator == null) {
             return;
         }
-        boolean enabled = true;
-        try {
-            enabled = LineageSettings.System.getIntForUser(mContext.getContentResolver(),
-                    LineageSettings.System.TOUCHSCREEN_GESTURE_HAPTIC_FEEDBACK, 1,
-                    UserHandle.USER_CURRENT) != 0;
-        } catch (Exception e) {
-            // PenguinOS: no lineage-sdk LineageSettingsProvider on AOSPA; keep haptics enabled.
-            Log.w(TAG, "LineageSettings unavailable, defaulting haptic feedback on", e);
-        }
-        if (enabled) {
-            mVibrator.vibrate(50);
-        }
+        mVibrator.vibrate(50);
     }
 }

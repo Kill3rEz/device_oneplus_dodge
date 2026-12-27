@@ -22,6 +22,9 @@ import android.content.Intent;
 import android.os.UserHandle;
 import android.util.Log;
 
+import org.lineageos.device.settings.brightness.AutoBrightness;
+import org.lineageos.device.settings.kernel.KernelController;
+
 public class BootCompletedReceiver extends BroadcastReceiver {
     private static final String TAG = "BootCompletedReceiver";
 
@@ -40,6 +43,17 @@ public class BootCompletedReceiver extends BroadcastReceiver {
 
         if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) {
             if (Constants. DEBUG) Log.i(TAG, "Boot completed - starting DeviceSettingsService");
+
+            try {
+                KernelController.restoreOnBoot(context);
+            } catch (Exception e) {
+                Log.e(TAG, "Failed to restore kernel settings", e);
+            }
+            try {
+                AutoBrightness.INSTANCE.restore(context);
+            } catch (Exception e) {
+                Log.e(TAG, "Failed to restore the auto-brightness curve", e);
+            }
 
             try {
                 Intent serviceIntent = new Intent(context, DeviceSettingsService.class);

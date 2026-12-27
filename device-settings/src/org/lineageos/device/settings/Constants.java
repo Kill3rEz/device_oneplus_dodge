@@ -93,8 +93,6 @@ public class Constants {
     public static final Map<String, String> sBooleanNodePreferenceMap = new HashMap<>();
     public static final Map<String, String> sStringNodePreferenceMap = new HashMap<>();
 
-    /* GameBar */
-    public static final String KEY_GAMEBAR_AUTO_APPS = "game_bar_auto_apps";
 
     /* OnePulse PWM */
     public static final String NODE_ONEPULSE_PWM = "/sys/kernel/oplus_display/pwm_onepulse";
@@ -160,17 +158,6 @@ public class Constants {
     public static final String AOD_BRIGHTNESS_LOW = "low";
     public static final String AOD_BRIGHTNESS_DEFAULT = AOD_BRIGHTNESS_AUTO;
 
-    /** Haptic profile, read live by the dodge vibrator effect lib on every effect.
-     *  The default must match the effect lib and device.mk. */
-    public static final String PROP_HAPTIC_PROFILE = "persist.sys.haptic_profile";
-    public static final String HAPTIC_PROFILE_DEFAULT = "op13crisp";
-
-    /** Panel test-TE counter: real DDIC self-refresh rate (LTPO). Write "1" to
-     *  enable the irq (done at boot by DeviceSettingsService); reads return the
-     *  measured rate, or 0 until two TE pulses have been observed. Consumed by the
-     *  SurfaceFlinger "Show refresh rate" overlay via
-     *  ro.surface_flinger.panel_refresh_rate_node, not by device-settings. */
-
     /** CRTC frame-done counter = SurfaceFlinger composition rate (NOT the panel
      *  self-refresh rate). This is what the crDroid FPS Info tile shows
      *  (config_fpsInfoSysNode); GameBar reads the same node for a matching number.
@@ -203,4 +190,11 @@ public class Constants {
     public static final String KEY_REFRESH_RATE_APPS = "refresh_rate_apps";
     /** 0 = auto: leave the system refresh rate settings untouched */
     public static final int REFRESH_RATE_DEFAULT = 0;
+
+    /* USB OTG */
+    public static final String NODE_USB_OTG = "/sys/class/oplus_chg/usb/otg_switch";
+    public static final String KEY_USB_OTG = "usb_otg_enabled";
+
+    /* Display Saturation */
+    public static final String KEY_DISPLAY_SATURATION = "display_saturation";
 }

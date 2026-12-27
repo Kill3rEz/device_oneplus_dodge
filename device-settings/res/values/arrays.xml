@@ -226,20 +226,16 @@
         <item>120</item>
     </string-array>
 
-    <!-- Haptic Profiles -->
-    <string-array name="haptic_profile_entries">
-        <item>@string/haptic_profile_op13crisp</item>
-        <item>@string/haptic_profile_op13gentle</item>
-        <item>@string/haptic_profile_yaap_gentle</item>
-        <item>@string/haptic_profile_yaap_crisp</item>
-        <item>@string/haptic_profile_richtap</item>
+    <!-- O-Haptics touch styles -->
+    <string-array name="haptic_style_entries">
+        <item>@string/haptic_style_crisp</item>
+        <item>@string/haptic_style_gentle</item>
+        <item>@string/haptic_style_richtap</item>
     </string-array>
 
-    <string-array name="haptic_profile_values" translatable="false">
-        <item>op13crisp</item>
-        <item>op13gentle</item>
-        <item>gentle</item>
+    <string-array name="haptic_style_values" translatable="false">
         <item>crisp</item>
+        <item>gentle</item>
         <item>richtap</item>
     </string-array>
 
@@ -254,5 +250,38 @@
         <item>auto</item>
         <item>high</item>
         <item>low</item>
+    </string-array>
+
+    <string-array name="oreality_mode_entries">
+        <item>@string/oreality_mode_smart</item>
+        <item>@string/oreality_mode_immersive</item>
+        <item>@string/oreality_mode_fidelity</item>
+        <item>@string/oreality_mode_custom</item>
+    </string-array>
+    <string-array name="oreality_mode_values" translatable="false">
+        <item>0</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+    </string-array>
+    <string-array name="oreality_eq_preset_entries">
+        <item>@string/oreality_preset_custom</item>
+        <item>@string/oreality_preset_pop</item>
+        <item>@string/oreality_preset_rock</item>
+        <item>@string/oreality_preset_electronic</item>
+        <item>@string/oreality_preset_classical</item>
+        <item>@string/oreality_preset_vocal</item>
+        <item>@string/oreality_preset_bass</item>
+        <item>@string/oreality_preset_treble</item>
+    </string-array>
+    <string-array name="oreality_eq_preset_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
     </string-array>
 </resources>
