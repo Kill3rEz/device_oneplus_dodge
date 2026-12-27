@@ -45,6 +45,11 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/display/displayconfig.xml:$(TARGET_COPY_OUT_VENDOR)/etc/displayconfig/display_id_4630946756802996883.xml
 
+# Dolby: OnePlus 12 speaker and OnePlus earbud tunings. The first copy of a file wins, so this
+# one replaces the tuning of vendor/oneplus/dolby (inherited through common.mk below).
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/dolby/dax-default.xml:$(TARGET_COPY_OUT_VENDOR)/etc/dolby/dax-default.xml
+
 # Init
 PRODUCT_PACKAGES += \
     init.oplus.dodge.rc

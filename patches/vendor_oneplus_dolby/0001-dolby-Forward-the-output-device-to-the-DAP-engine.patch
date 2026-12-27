@@ -1,0 +1,92 @@
+From 1e6e3387d63e3fccb229ab693445eb0f1c87f415 Mon Sep 17 00:00:00 2001
+From: Kill3rEz <98993017+Kill3rEz@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 18:03:22 +0100
+Subject: [PATCH] dolby: Forward the output device to the DAP engine
+
+libswdap.so keeps one parameter cache per output device and starts on the
+speaker. The adapter only stored Parameter::deviceDescription, so the
+engine never left the speaker cache: headphones and Bluetooth played with
+the speaker tuning, and the headphone virtualizer, the audio optimizer
+and the earbud tunings had no effect.
+---
+ effect/DolbyDapEffect.cpp | 35 +++++++++++++++++++++++++++++++++++
+ effect/DolbyDapEffect.h   |  3 +++
+ 2 files changed, 38 insertions(+)
+
+diff --git a/effect/DolbyDapEffect.cpp b/effect/DolbyDapEffect.cpp
+index 7e4d3be..43a484a 100644
+--- a/effect/DolbyDapEffect.cpp
++++ b/effect/DolbyDapEffect.cpp
+@@ -21,6 +21,7 @@
+ #define LOG_TAG "AHAL_DolbyDapEffect"
+ #include <Utils.h>
+ #include <android-base/logging.h>
++#include <media/AidlConversionCppNdk.h>
+ #include <system/audio.h>
+ #include <system/audio_effect.h>
+ #include <system/audio_effects/effect_uuid.h>
+@@ -34,6 +35,7 @@ using aidl::android::hardware::audio::effect::DolbyDapLibrary;
+ using aidl::android::hardware::audio::effect::getEffectImplUuidDolbyDap;
+ using aidl::android::hardware::audio::effect::IEffect;
+ using aidl::android::hardware::audio::effect::VendorExtension;
++using aidl::android::media::audio::common::AudioDeviceDescription;
+ using aidl::android::media::audio::common::AudioUuid;
+ 
+ extern "C" binder_exception_t createEffect(const AudioUuid* in_impl_uuid,
+@@ -322,6 +324,39 @@ RetCode DolbyDapContext::setCommon(const Parameter::Common& common) {
+     return applyConfig(common);
+ }
+ 
++// The engine keeps one set of parameters per output device and starts on the
++// speaker, so without this headphones would play with the speaker tuning. A
++// refusal is only logged: the effect then keeps working as it did before.
++RetCode DolbyDapContext::setOutputDevice(const std::vector<AudioDeviceDescription>& devices) {
++    const RetCode ret = EffectContext::setOutputDevice(devices);
++    if (ret != RetCode::SUCCESS) {
++        return ret;
++    }
++
++    uint32_t legacyDevices = AUDIO_DEVICE_NONE;
++    for (const auto& device : devices) {
++        const auto type =
++                ::aidl::android::aidl2legacy_AudioDeviceDescription_audio_devices_t(device);
++        if (!type.ok()) {
++            LOG(WARNING) << __func__ << " unknown device " << device.toString();
++            continue;
++        }
++        legacyDevices |= static_cast<uint32_t>(type.value());
++    }
++    if (legacyDevices == AUDIO_DEVICE_NONE) {
++        return RetCode::SUCCESS;
++    }
++
++    int reply = 0;
++    uint32_t replySize = sizeof(reply);
++    const int status = sendCommand(EFFECT_CMD_SET_DEVICE, sizeof(legacyDevices), &legacyDevices,
++                                   &replySize, &reply);
++    if (status != 0) {
++        LOG(ERROR) << __func__ << " EFFECT_CMD_SET_DEVICE ret=" << status;
++    }
++    return RetCode::SUCCESS;
++}
++
+ RetCode DolbyDapContext::setParams(const std::vector<uint8_t>& params) {
+     if (params.size() < kHeaderSize) {
+         LOG(ERROR) << __func__ << " too small " << params.size();
+diff --git a/effect/DolbyDapEffect.h b/effect/DolbyDapEffect.h
+index 2fee2f0..47375b0 100644
+--- a/effect/DolbyDapEffect.h
++++ b/effect/DolbyDapEffect.h
+@@ -72,6 +72,9 @@ class DolbyDapContext final : public EffectContext {
+     RetCode disable() override;
+     RetCode reset() override;
+     RetCode setCommon(const Parameter::Common& common) override;
++    RetCode setOutputDevice(
++            const std::vector<aidl::android::media::audio::common::AudioDeviceDescription>& devices)
++            override;
+ 
+     void process(float* in, float* out, int samples);
+ 
+-- 
+2.53.0
+
