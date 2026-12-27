@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Saikiran <bjsaikiran@gmail.com>
+Date: Mon, 7 Dec 2026 17:24:22 +0000
+Subject: [PATCH] dodge: Regenerate resourcemanager.xml with the VoIP echo
+ reference fixup
+
+Low-latency and ultra-low-latency streams no longer feed the VoIP TX
+echo reference, as set by the new extract-files.py blob fixup.
+---
+ proprietary/odm/etc/resourcemanager.xml | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/proprietary/odm/etc/resourcemanager.xml b/proprietary/odm/etc/resourcemanager.xml
+index 617195f..f71d7c6 100644
+--- a/proprietary/odm/etc/resourcemanager.xml
++++ b/proprietary/odm/etc/resourcemanager.xml
+@@ -1443,6 +1443,8 @@
+             <name>PAL_STREAM_VOIP_TX</name>
+                 <policies>
+                     <ec_ref>
++                        <disabled_stream>PAL_STREAM_LOW_LATENCY</disabled_stream>
++                        <disabled_stream>PAL_STREAM_ULTRA_LOW_LATENCY</disabled_stream>
+                         <disabled_stream>PAL_STREAM_GENERIC</disabled_stream>
+                     </ec_ref>
+                 </policies>
+-- 
+2.53.0
+
