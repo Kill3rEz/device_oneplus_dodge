@@ -51,4 +51,11 @@
     <string name="dolby_tile_speaker">Hoparlör</string>
     <string name="dolby_title">Dolby Atmos</string>
     <string name="dolby_treble_enhancer">Tiz güçlendirici</string>
+    <string name="dolby_preset_bass">Bas Güçlendirme</string>
+    <string name="dolby_preset_clear">Kristal Netlik</string>
+    <string name="dolby_preset_deep">Derin</string>
+    <string name="dolby_preset_movie">Film</string>
+    <string name="dolby_preset_vocal">Vokal Güçlendirme</string>
+    <string name="dolby_reset_all_title">Tüm profilleri sıfırla</string>
+    <string name="dolby_reset_all_confirm">Bu işlem tüm profilleri fabrika ayarlarına sıfırlar.</string>
 </resources>

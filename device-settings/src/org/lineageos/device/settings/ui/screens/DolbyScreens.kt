@@ -150,6 +150,27 @@ fun ColumnScope.DolbyControls(
         )
     }
 
+    var resetAllDialog by remember { mutableStateOf(false) }
+    if (resetAllDialog) {
+        AlertDialog(
+            onDismissRequest = { resetAllDialog = false },
+            title = { Text(stringResource(R.string.dolby_reset_all_title)) },
+            text = { Text(stringResource(R.string.dolby_reset_all_confirm)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    dolby.resetAllProfiles()
+                    resetAllDialog = false
+                    revision++
+                }) { Text(stringResource(R.string.kernel_reset_button)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { resetAllDialog = false }) {
+                    Text(stringResource(android.R.string.cancel))
+                }
+            },
+        )
+    }
+
     HeroStatus(status, onHeadphones, spatial)
 
     PreferenceGroup(title = stringResource(R.string.dolby_profile_title)) {
@@ -268,6 +289,12 @@ fun ColumnScope.DolbyControls(
                     dolby.resetProfile()
                     revision++
                 },
+            )
+        }
+        item {
+            ClickablePreference(
+                title = stringResource(R.string.dolby_reset_all_title),
+                onClick = { resetAllDialog = true },
             )
         }
     }

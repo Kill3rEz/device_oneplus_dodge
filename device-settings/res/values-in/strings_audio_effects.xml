@@ -51,4 +51,10 @@
     <string name="dolby_tile_speaker">Speaker</string>
     <string name="dolby_title">Dolby Atmos</string>
     <string name="dolby_treble_enhancer">Peningkat treble</string>
+    <string name="dolby_preset_bass">Peningkat Bass</string>
+    <string name="dolby_preset_deep">Dalam</string>
+    <string name="dolby_preset_movie">Film</string>
+    <string name="dolby_preset_vocal">Peningkat Vokal</string>
+    <string name="dolby_reset_all_title">Atur ulang semua profil</string>
+    <string name="dolby_reset_all_confirm">Semua profil akan dikembalikan ke setelan pabrik.</string>
 </resources>

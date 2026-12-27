@@ -450,6 +450,17 @@ class DolbyController private constructor(context: Context) {
         appContext.deleteSharedPreferences("$PREFS_PROFILE$profile")
     }
 
+    /** Takes every profile back to its tuning defaults; the selected one stays selected. */
+    fun resetAllProfiles() {
+        val profiles = DolbyTuning.profiles(appContext).map { it.first }
+        withEffect(Unit) { e ->
+            for (profile in profiles) {
+                push("reset of profile $profile") { e.resetProfileSpecificSettings(profile) }
+            }
+        }
+        for (profile in profiles) appContext.deleteSharedPreferences("$PREFS_PROFILE$profile")
+    }
+
     /** Turns Dolby off without creating the effect, so other modes never load the engine. */
     @Synchronized
     fun disable() {

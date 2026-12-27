@@ -27,4 +27,11 @@
     <string name="dolby_status_engine">Motor</string>
     <string name="dolby_tile_headphones">Auriculares</string>
     <string name="dolby_tile_speaker">Altavoz</string>
+    <string name="dolby_preset_bass">Refuerzo de graves</string>
+    <string name="dolby_preset_clear">Cristalino</string>
+    <string name="dolby_preset_deep">Profundo</string>
+    <string name="dolby_preset_movie">Película</string>
+    <string name="dolby_preset_vocal">Refuerzo vocal</string>
+    <string name="dolby_reset_all_title">Restablecer todos los perfiles</string>
+    <string name="dolby_reset_all_confirm">Esto restablecerá todos los perfiles a los valores de fábrica.</string>
 </resources>

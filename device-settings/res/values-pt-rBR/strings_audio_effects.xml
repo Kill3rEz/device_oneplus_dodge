@@ -49,4 +49,12 @@
     <string name="dolby_tile_speaker">Alto-falante</string>
     <string name="dolby_title">Dolby Atmos</string>
     <string name="dolby_treble_enhancer">Realçador de agudos</string>
+    <string name="dolby_preset_bass">Reforço de graves</string>
+    <string name="dolby_preset_beats">Batidas</string>
+    <string name="dolby_preset_clear">Cristalino</string>
+    <string name="dolby_preset_deep">Profundo</string>
+    <string name="dolby_preset_movie">Filme</string>
+    <string name="dolby_preset_vocal">Reforço vocal</string>
+    <string name="dolby_reset_all_title">Redefinir todos os perfis</string>
+    <string name="dolby_reset_all_confirm">Isso redefinirá todos os perfis para os padrões de fábrica.</string>
 </resources>

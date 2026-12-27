@@ -53,4 +53,14 @@
     <string name="dolby_tile_speaker">Колонка</string>
     <string name="dolby_title">Dolby Atmos</string>
     <string name="dolby_treble_enhancer">Чёткость высоких частот</string>
+    <string name="dolby_preset_bass">Усиление басов</string>
+    <string name="dolby_preset_beats">Бит</string>
+    <string name="dolby_preset_clear">Чистый</string>
+    <string name="dolby_preset_deep">Глубокий</string>
+    <string name="dolby_preset_dubstep">Дабстеп</string>
+    <string name="dolby_preset_hardstyle">Хардстайл</string>
+    <string name="dolby_preset_movie">Фильм</string>
+    <string name="dolby_preset_vocal">Фокус на вокале</string>
+    <string name="dolby_reset_all_title">Сбросить все профили</string>
+    <string name="dolby_reset_all_confirm">Все профили будут сброшены к заводским настройкам.</string>
 </resources>

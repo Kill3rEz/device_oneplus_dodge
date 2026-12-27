@@ -51,4 +51,11 @@
     <string name="dolby_tile_speaker">Głośnik</string>
     <string name="dolby_title">Dolby Atmos</string>
     <string name="dolby_treble_enhancer">Wzmocnienie wysokich tonów</string>
+    <string name="dolby_preset_bass">Wzmocnienie basu</string>
+    <string name="dolby_preset_clear">Krystalicznie czysty</string>
+    <string name="dolby_preset_deep">Głęboki</string>
+    <string name="dolby_preset_movie">Film</string>
+    <string name="dolby_preset_vocal">Wzmocnienie wokalu</string>
+    <string name="dolby_reset_all_title">Resetuj wszystkie profile</string>
+    <string name="dolby_reset_all_confirm">Spowoduje to przywrócenie wszystkich profili do ustawień fabrycznych.</string>
 </resources>
