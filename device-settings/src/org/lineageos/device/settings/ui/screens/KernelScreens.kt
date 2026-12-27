@@ -29,6 +29,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.android.axion.compose.preferences.ClickablePreference
 import com.android.axion.compose.preferences.PreferenceGroup
 import com.android.axion.compose.preferences.SwitchPreference
@@ -86,10 +89,10 @@ private data class GpuState(
     val usage: Int = -1,
     val currentHz: Long = -1L,
     val tempCelsius: Double = Double.NaN,
-    val thermalLevel: String = "",
     val levels: List<Long> = emptyList(),
     val minLevel: Int = 0,
     val maxLevel: Int = 0,
+    val effectiveMaxLevel: Int = 0,
     val governor: String = "",
     val governors: List<String> = emptyList(),
     val busSplitSupported: Boolean = false,
@@ -101,10 +104,14 @@ private data class GpuState(
 @Composable
 private fun <T> live(initial: T, key: Any, intervalMs: Long = 1000L, read: suspend () -> T): T {
     var value by remember { mutableStateOf(initial) }
-    LaunchedEffect(key) {
-        while (true) {
-            value = withContext(Dispatchers.IO) { read() }
-            delay(intervalMs)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(key, lifecycle) {
+        // The process is persistent: a page left in the background must not keep polling
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                value = withContext(Dispatchers.IO) { read() }
+                delay(intervalMs)
+            }
         }
     }
     return value
@@ -149,9 +156,9 @@ fun CpuScreen(contentPadding: PaddingValues, onOpenCores: () -> Unit) {
         val clusters = KernelController.getClusters().mapIndexed { i, c ->
             val freqs = KernelController.getCpuFrequencies(c.policy)
             val min = if (freqs.isEmpty()) 0L
-            else snapDown(freqs, KernelController.getCpuMinLimit(c).coerceIn(freqs.first(), freqs.last()))
+            else snapDown(freqs, KernelController.getCpuMinLimit(context, c).coerceIn(freqs.first(), freqs.last()))
             val max = if (freqs.isEmpty()) 0L
-            else snapDown(freqs, KernelController.getCpuMaxLimit(c).coerceIn(freqs.first(), freqs.last()))
+            else snapDown(freqs, KernelController.getCpuMaxLimit(context, c).coerceIn(freqs.first(), freqs.last()))
             ClusterState(
                 cluster = c,
                 online = c.cpus.any { KernelController.isCoreOnline(it) },
@@ -437,6 +444,7 @@ fun CoreControlScreen(contentPadding: PaddingValues) {
         result
     }
     val offline = stringResource(R.string.kernel_core_offline)
+    val canTurnOff = cores.count { it.online } > KernelController.MIN_ONLINE_CORES
     SettingsScroll(contentPadding) {
         NoteCard(stringResource(R.string.kernel_core_control_note))
         PreferenceGroup(title = stringResource(R.string.kernel_core_control_title)) {
@@ -449,7 +457,7 @@ fun CoreControlScreen(contentPadding: PaddingValues) {
                             core.usage.takeIf { it >= 0 }?.let { "$it%" },
                         ).joinToString(" · "),
                         checked = core.online,
-                        enabled = core.toggleable,
+                        enabled = core.toggleable && (!core.online || canTurnOff),
                         onCheckedChange = { on ->
                             writer.run({
                                 KernelController.setCoreOnline(core.cpu, on).also {
@@ -478,16 +486,17 @@ fun GpuScreen(contentPadding: PaddingValues) {
     var confirmReset by remember { mutableStateOf(false) }
     val gpu = live(GpuState(), revision) {
         val levels = KernelController.getGpuLevels()
+        val slowest = (levels.size - 1).coerceAtLeast(0)
         GpuState(
             supported = KernelController.isGpuSupported(),
             model = KernelController.getGpuModel().orEmpty(),
             usage = KernelController.getGpuUsagePercent(),
             currentHz = KernelController.getGpuCurrentFreqHz(),
             tempCelsius = KernelController.getGpuTempCelsius(),
-            thermalLevel = KernelController.getGpuThermalLevel().orEmpty(),
             levels = levels,
-            minLevel = KernelController.getGpuMinLevel().coerceIn(0, (levels.size - 1).coerceAtLeast(0)),
-            maxLevel = KernelController.getGpuMaxLevel().coerceIn(0, (levels.size - 1).coerceAtLeast(0)),
+            minLevel = KernelController.getGpuMinLevel().coerceIn(0, slowest),
+            maxLevel = KernelController.getGpuMaxLevel(context).coerceIn(0, slowest),
+            effectiveMaxLevel = KernelController.getGpuEffectiveMaxLevel().coerceIn(0, slowest),
             governor = KernelController.getGpuGovernor().orEmpty(),
             governors = KernelController.getGpuGovernors(),
             busSplitSupported = KernelController.isGpuBusSplitSupported(),
@@ -496,6 +505,7 @@ fun GpuScreen(contentPadding: PaddingValues) {
         )
     }
     val unavailable = stringResource(R.string.kernel_unavailable)
+    val throttled = gpu.effectiveMaxLevel > gpu.maxLevel
 
     SettingsScroll(contentPadding) {
         HeroCard(
@@ -520,7 +530,9 @@ fun GpuScreen(contentPadding: PaddingValues) {
             item {
                 StatusRow(
                     stringResource(R.string.kernel_gpu_thermal_level),
-                    gpu.thermalLevel.ifEmpty { unavailable },
+                    // The user's own cap goes through the same node, so leave it out.
+                    if (gpu.supported) (if (throttled) gpu.effectiveMaxLevel else 0).toString()
+                    else unavailable,
                 )
             }
         }
@@ -555,8 +567,14 @@ fun GpuScreen(contentPadding: PaddingValues) {
                 item {
                     ChoicePreference(
                         title = stringResource(R.string.kernel_gpu_max_title),
-                        summary = KernelController.formatGpuFreq(gpu.levels[gpu.maxLevel]),
-                        options = options.reversed(),
+                        summary = if (throttled) stringResource(
+                            R.string.kernel_cpu_max_limited,
+                            KernelController.formatGpuFreq(gpu.levels[gpu.maxLevel]),
+                            KernelController.formatGpuFreq(gpu.levels[gpu.effectiveMaxLevel]),
+                        ) else KernelController.formatGpuFreq(gpu.levels[gpu.maxLevel]),
+                        // kgsl takes a cap at the slowest level for an overheating GPU and
+                        // drops its memory bandwidth vote too, so don't offer that one.
+                        options = options.dropLast(1).reversed(),
                         value = gpu.maxLevel.toString(),
                         icon = Icons.Rounded.Speed,
                     ) { v ->
@@ -574,20 +592,21 @@ fun GpuScreen(contentPadding: PaddingValues) {
                         }) { revision++ }
                     }
                 }
-                item {
-                    ChoicePreference(
-                        title = stringResource(R.string.kernel_gpu_governor_title),
-                        summary = gpu.governor.ifEmpty { unavailable },
-                        options = gpu.governors.map { it to it },
-                        value = gpu.governor,
-                        icon = Icons.Rounded.Tune,
-                        enabled = gpu.governors.size > 1,
-                    ) { gov ->
-                        writer.run({
-                            KernelController.setGpuGovernor(gov).also {
-                                if (it) KernelController.saveGpuGovernor(context, gov)
-                            }
-                        }) { revision++ }
+                if (gpu.governors.size > 1) {
+                    item {
+                        ChoicePreference(
+                            title = stringResource(R.string.kernel_gpu_governor_title),
+                            summary = gpu.governor.ifEmpty { unavailable },
+                            options = gpu.governors.map { it to it },
+                            value = gpu.governor,
+                            icon = Icons.Rounded.Tune,
+                        ) { gov ->
+                            writer.run({
+                                KernelController.setGpuGovernor(gov).also {
+                                    if (it) KernelController.saveGpuGovernor(context, gov)
+                                }
+                            }) { revision++ }
+                        }
                     }
                 }
                 if (gpu.busSplitSupported) {

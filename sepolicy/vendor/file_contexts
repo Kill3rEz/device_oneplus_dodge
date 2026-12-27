@@ -567,6 +567,10 @@
 # This is labeled as public_adsprpcd_file as it needs to be read by apps
 # (e.g. Google Camera App)
 /mnt/vendor/dsp/fastrpc_shell_3                                              u:object_r:public_adsprpcd_file:s0
+# DeviceSettings kernel manager: its scripts run in the QTI post-boot domain, and the
+# app reads which I/O schedulers the kernel offers
+/vendor/bin/init\.kernel_manager\.[a-z_]+\.sh    u:object_r:vendor_qti_init_shell_exec:s0
+/sys/devices/platform/soc/1d84000\.ufshc/host0/target0:0:0/0:0:0:[0-9]+/block/sd[a-z]/queue/scheduler    u:object_r:vendor_sysfs_sd:s0
 # Deferred captures, motion photos and camera logs
 /data/vendor/camera_process(/.*)?    u:object_r:opluscamera_process_data_file:s0
 /data/vendor/cam_alog(/.*)?          u:object_r:opluscamera_process_data_file:s0

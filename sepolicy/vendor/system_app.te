@@ -8,5 +8,16 @@ allow system_app vendor_sysfs_usb_supply:file read;
 # Gamebar
 allow system_app { proc_stat vendor_sysfs_kgsl vendor_sysfs_kgsl_gpuclk }:file r_file_perms;
 
+# Kernel manager: CPU limits, governors and cores, kgsl limits, storage scheduler.
+# The nodes it writes are chowned to system in init.kernel_manager.rc.
+allow system_app sysfs_devices_system_cpu:file w_file_perms;
+allow system_app vendor_sysfs_kgsl:dir r_dir_perms;
+allow system_app vendor_sysfs_kgsl:lnk_file r_file_perms;
+allow system_app vendor_sysfs_kgsl:file rw_file_perms;
+allow system_app vendor_sysfs_sd:file r_file_perms;
+allow system_app sysfs_devices_block:dir search;
+allow system_app sysfs_zram:dir search;
+allow system_app sysfs_zram:file r_file_perms;
+
 # OnePulse PWM / HBM / AOD light mode under /sys/kernel/oplus_display
 rw_dir_file(system_app, vendor_sysfs_graphics);

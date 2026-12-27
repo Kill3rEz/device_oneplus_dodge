@@ -41,14 +41,15 @@ fun TweaksScreen(contentPadding: PaddingValues) {
     var confirmReset by remember { mutableStateOf(false) }
     val systemDefault = stringResource(R.string.tweak_default)
 
-    // What the phone uses when nothing is set: this build's post-boot script and kernel config,
-    // and for the I/O scheduler the kernel's own pick, read live.
+    // What the phone uses when nothing is set. Swappiness and read-ahead come from
+    // init.kernel.post_boot-memory.sh, MGLRU and TCP from the kernel config.
+    val stockScheduler = remember { KernelTweaks.stockScheduler(context) }
     fun stockValue(tweak: Tweak): String? = when (tweak) {
         Tweak.SWAPPINESS -> "100"
         Tweak.MGLRU -> "y"
         Tweak.READ_AHEAD -> "512"
         Tweak.TCP -> "cubic"
-        Tweak.IO_SCHED -> liveScheduler()
+        Tweak.IO_SCHED -> stockScheduler
     }
 
     fun valueLabel(tweak: Tweak, v: String): String = when (tweak) {
@@ -69,7 +70,9 @@ fun TweaksScreen(contentPadding: PaddingValues) {
     @Composable
     fun Choice(tweak: Tweak, title: Int, icon: ImageVector) {
         val current = values[tweak].orEmpty()
-        val options = listOf("" to label(tweak, "")) + tweak.options.map { it to label(tweak, it) }
+        val options = remember(tweak) {
+            listOf("" to label(tweak, "")) + KernelTweaks.availableOptions(tweak).map { it to label(tweak, it) }
+        }
         ChoicePreference(
             title = stringResource(title),
             summary = label(tweak, current),
@@ -77,7 +80,7 @@ fun TweaksScreen(contentPadding: PaddingValues) {
             value = current,
             icon = icon,
             onValueChange = { v ->
-                if (KernelTweaks.set(tweak, v)) {
+                if (KernelTweaks.set(context, tweak, v)) {
                     values[tweak] = v
                 } else {
                     Toast.makeText(context, R.string.kernel_write_failed, Toast.LENGTH_SHORT).show()
@@ -118,7 +121,7 @@ fun TweaksScreen(contentPadding: PaddingValues) {
             text = { androidx.compose.material3.Text(stringResource(R.string.tweak_reset_confirm)) },
             confirmButton = {
                 androidx.compose.material3.TextButton(onClick = {
-                    KernelTweaks.resetAll()
+                    KernelTweaks.resetAll(context)
                     Tweak.entries.forEach { values[it] = "" }
                     confirmReset = false
                 }) { androidx.compose.material3.Text(stringResource(R.string.tweak_reset)) }
@@ -131,12 +134,3 @@ fun TweaksScreen(contentPadding: PaddingValues) {
         )
     }
 }
-
-/** The scheduler the kernel picked for the main storage, e.g. "none" from "[none] mq-deadline". */
-private fun liveScheduler(): String? =
-    runCatching {
-            java.io.File("/sys/block/sda/queue/scheduler").readText().let {
-                Regex("""\[(\S+)]""").find(it)?.groupValues?.get(1)
-            }
-        }
-        .getOrNull()

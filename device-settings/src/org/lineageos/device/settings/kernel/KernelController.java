@@ -27,15 +27,19 @@ import java.util.Locale;
  * Kernel manager backend: reads and writes the cpufreq, hotplug, kgsl and zram
  * nodes, and keeps the user's choices for the boot restore.
  *
- * Frequency limits do not go to scaling_min/max_freq or the kgsl devfreq
- * min/max_freq: the power HAL owns those (powerhint.json caps them on screen
- * off and raises the floors on every touch), so anything written there is
- * overwritten within seconds. Instead:
- *  - CPU limits go through msm_performance cpu_min/max_freq, which hold their
- *    own freq QoS requests on each policy; the kernel combines them with the
- *    power HAL's (max of the floors, min of the caps).
- *  - GPU limits go through kgsl min/max_pwrlevel, which kgsl applies on top of
- *    the devfreq range the power HAL writes.
+ * The QTI perf HAL boosts through msm_performance cpu_min/max_freq and through
+ * the kgsl devfreq min_freq, so none of those are touched here; anything
+ * written there is gone at the next boost. Instead:
+ *  - CPU limits go to scaling_min/max_freq, a freq QoS request of its own on
+ *    each policy. The kernel takes the max of the floors and the min of the
+ *    caps, and a cap always beats a floor, so boosts stay under the user's cap.
+ *  - The GPU cap goes to kgsl thermal_pwrlevel, the PM QoS request kgsl keeps
+ *    for userspace. The cooling devices hold separate ones and the lowest wins.
+ *  - The GPU floor goes to kgsl min_pwrlevel, which yields to every cap.
+ *
+ * Both QoS nodes read back the combined limit, not this app's own request. The
+ * saved prefs stand in for it: they always match what was applied since boot,
+ * because {@link #restoreOnBoot} either re-applies them or forgets them.
  *
  * ZRAM cannot be resized from the app: swapoff/swapon need CAP_SYS_ADMIN. The
  * app stores the size/algorithm in persist props and pokes a trigger prop;
@@ -48,12 +52,6 @@ public final class KernelController {
     // ===== Nodes =====
     private static final String CPU_DIR = "/sys/devices/system/cpu";
     private static final String CPUFREQ_DIR = CPU_DIR + "/cpufreq";
-    private static final String MSM_PERF_DIR = "/sys/kernel/msm_performance/parameters";
-    static final String MSM_PERF_MIN = MSM_PERF_DIR + "/cpu_min_freq";
-    static final String MSM_PERF_MAX = MSM_PERF_DIR + "/cpu_max_freq";
-    /** Freq QoS ceiling; msm_performance clamps larger values to this. */
-    private static final long FREQ_QOS_MAX = Integer.MAX_VALUE;
-
     private static final String KGSL_DIR = "/sys/class/kgsl/kgsl-3d0";
     private static final String GPU_FREQS = KGSL_DIR + "/gpu_available_frequencies";
     private static final String GPU_MAX_LEVEL = KGSL_DIR + "/max_pwrlevel";
@@ -66,7 +64,7 @@ public final class KernelController {
     private static final String GPU_CLK = KGSL_DIR + "/gpuclk";
     private static final String GPU_DEVFREQ_CUR = KGSL_DIR + "/devfreq/cur_freq";
     private static final String GPU_TEMP = KGSL_DIR + "/temp";
-    private static final String GPU_THERMAL_LEVEL = KGSL_DIR + "/thermal_pwrlevel";
+    private static final String GPU_CAP_LEVEL = KGSL_DIR + "/thermal_pwrlevel";
     private static final String GPU_BUS_SPLIT = KGSL_DIR + "/bus_split";
     private static final String PROC_STAT = "/proc/stat";
     private static final String THERMAL_DIR = "/sys/class/thermal";
@@ -84,6 +82,10 @@ public final class KernelController {
     public static final String PROP_ZRAM_APPLY = "sys.device_settings.zram_apply";
     /** Set by init.device.settings.rc once the QTI post-boot script is done. */
     private static final String PROP_POST_BOOT_DONE = "sys.device_settings.post_boot_done";
+    /** The script that sets up zram, swappiness and read-ahead runs in parallel with it. */
+    private static final String PROP_MEMORY_POST_BOOT = "init.svc.memory-post-boot";
+    /** Lets init.kernel_manager.rc apply the {@link KernelTweaks} props. */
+    private static final String PROP_TWEAKS_READY = "sys.device_settings.tweaks_ready";
 
     // ===== Prefs =====
     public static final String KEY_APPLY_ON_BOOT = "km_apply_on_boot";
@@ -95,13 +97,20 @@ public final class KernelController {
     private static final String KEY_GPU_MAX = "km_gpu_max";
     private static final String KEY_GPU_GOVERNOR = "km_gpu_governor";
     private static final String KEY_GPU_BUS_SPLIT = "km_gpu_bus_split";
+    private static final String KEY_BOOT_ATTEMPTS = "km_boot_attempts";
 
     public static final String DEFAULT_CPU_GOVERNOR = "walt";
     public static final String DEFAULT_GPU_GOVERNOR = "msm-adreno-tz";
     /** ZRAM slider steps; 0 disables swap. */
     public static final int[] ZRAM_STEPS = {0, 25, 50, 75, 100};
 
+    /** Cores that must stay online; a single core is too slow to undo the change. */
+    public static final int MIN_ONLINE_CORES = 2;
+
     private static final long POST_BOOT_TIMEOUT_MS = 120_000;
+    /** A boot counts as good once the restored values survived this long. */
+    private static final long BOOT_OK_MS = 120_000;
+    private static final int MAX_BOOT_ATTEMPTS = 3;
 
     private KernelController() {}
 
@@ -126,10 +135,6 @@ public final class KernelController {
             this.kind = kind;
             this.range = range;
             this.label = kind + " · " + range;
-        }
-
-        public int firstCpu() {
-            return cpus.length > 0 ? cpus[0] : policy;
         }
     }
 
@@ -228,7 +233,10 @@ public final class KernelController {
     }
 
     public static List<String> getCpuGovernors(int policy) {
-        return splitWords(read(policyNode(policy, "scaling_available_governors")));
+        List<String> out = splitWords(read(policyNode(policy, "scaling_available_governors")));
+        // "userspace" freezes the clock until something writes scaling_setspeed.
+        out.remove("userspace");
+        return out;
     }
 
     public static String getCpuGovernor(int policy) {
@@ -241,80 +249,39 @@ public final class KernelController {
         return write(policyNode(policy, "scaling_governor"), governor);
     }
 
-    /**
-     * User floor for the policy (kHz). Falls back to scaling_min_freq when
-     * msm_performance is missing. 0 means "no floor".
-     */
-    public static long getCpuMinLimit(Cluster c) {
-        if (hasMsmPerf()) {
-            Long v = parseCpuMap(read(MSM_PERF_MIN), c.firstCpu());
-            if (v != null) return v;
-        }
-        return parseLong(read(policyNode(c.policy, "scaling_min_freq")), 0);
+    /** Floor the user asked for (kHz), or the lowest step when there is none. */
+    public static long getCpuMinLimit(Context ctx, Cluster c) {
+        return prefs(ctx).getLong(KEY_CPU_MIN + c.policy, defaultCpuMin(c.policy));
+    }
+
+    /** Cap the user asked for (kHz), or the highest step when there is none. */
+    public static long getCpuMaxLimit(Context ctx, Cluster c) {
+        return prefs(ctx).getLong(KEY_CPU_MAX + c.policy, defaultCpuMax(c.policy));
     }
 
     /**
-     * User cap for the policy (kHz). FREQ_QOS_MAX or above means "no cap".
-     *
-     * msm_performance only sets up its QoS requests on the first write to
-     * cpu_min/max_freq; until then cpu_max_freq reads "0" for every cpu.
-     * A 0 cap is never valid, so it means no cap rather than the lowest step.
-     */
-    public static long getCpuMaxLimit(Cluster c) {
-        if (hasMsmPerf()) {
-            Long v = parseCpuMap(read(MSM_PERF_MAX), c.firstCpu());
-            return (v == null || v <= 0) ? FREQ_QOS_MAX : v;
-        }
-        return parseLong(read(policyNode(c.policy, "scaling_max_freq")), FREQ_QOS_MAX);
-    }
-
-    /**
-     * What the policy is actually allowed to reach right now (kHz): the lowest
-     * of every max request, i.e. this app's cap, thermal-engine's cooling
-     * device and the power HAL's screen-off/low-power caps.
+     * What the policy may reach right now (kHz): the lowest of every max
+     * request, i.e. this app's cap, the cooling devices and the perf HAL.
      */
     public static long getCpuEffectiveMax(Cluster c) {
         return parseLong(read(policyNode(c.policy, "scaling_max_freq")), 0);
     }
 
     public static boolean setCpuMinLimit(Cluster c, long khz) {
-        if (hasMsmPerf()) return write(MSM_PERF_MIN, cpuMap(c, khz));
         return write(policyNode(c.policy, "scaling_min_freq"), Long.toString(khz));
     }
 
     public static boolean setCpuMaxLimit(Cluster c, long khz) {
-        if (hasMsmPerf()) return write(MSM_PERF_MAX, cpuMap(c, khz));
         return write(policyNode(c.policy, "scaling_max_freq"), Long.toString(khz));
     }
 
-    /** "cpu:freq" for every cpu of the cluster, the format msm_performance expects. */
-    static String cpuMap(Cluster c, long khz) {
-        StringBuilder sb = new StringBuilder();
-        for (int cpu : c.cpus) {
-            if (sb.length() > 0) sb.append(' ');
-            sb.append(cpu).append(':').append(khz);
-        }
-        return sb.toString();
+    /** The hardware range, which is also what the vendor scripts leave behind. */
+    private static long defaultCpuMin(int policy) {
+        return parseLong(read(policyNode(policy, "cpuinfo_min_freq")), 0);
     }
 
-    /** Parses msm_performance "0:300000 1:300000 ..." and returns the value for cpu. */
-    static Long parseCpuMap(String raw, int cpu) {
-        if (TextUtils.isEmpty(raw)) return null;
-        for (String tok : raw.trim().split("\\s+")) {
-            int colon = tok.indexOf(':');
-            if (colon <= 0) continue;
-            try {
-                if (Integer.parseInt(tok.substring(0, colon)) == cpu) {
-                    return Long.parseLong(tok.substring(colon + 1));
-                }
-            } catch (NumberFormatException ignored) {
-            }
-        }
-        return null;
-    }
-
-    private static boolean hasMsmPerf() {
-        return new File(MSM_PERF_MAX).exists() && new File(MSM_PERF_MIN).exists();
+    private static long defaultCpuMax(int policy) {
+        return parseLong(read(policyNode(policy, "cpuinfo_max_freq")), Integer.MAX_VALUE);
     }
 
     // ----- Cores -----
@@ -337,8 +304,17 @@ public final class KernelController {
         return "1".equals(read(coreNode(cpu)));
     }
 
+    private static int getOnlineCoreCount() {
+        int online = 0;
+        for (int cpu = 0; cpu < getCpuCount(); cpu++) {
+            if (isCoreOnline(cpu)) online++;
+        }
+        return online;
+    }
+
     public static boolean setCoreOnline(int cpu, boolean online) {
         if (!isCoreToggleable(cpu)) return false;
+        if (!online && isCoreOnline(cpu) && getOnlineCoreCount() <= MIN_ONLINE_CORES) return false;
         return write(coreNode(cpu), online ? "1" : "0");
     }
 
@@ -521,7 +497,7 @@ public final class KernelController {
 
     /**
      * GPU frequencies (Hz) in kgsl power level order: index 0 is the fastest
-     * level, so the index is the value max/min_pwrlevel take.
+     * level, so the index is the value the *_pwrlevel nodes take.
      */
     public static List<Long> getGpuLevels() {
         List<Long> out = new ArrayList<>();
@@ -534,11 +510,17 @@ public final class KernelController {
     }
 
     public static boolean isGpuSupported() {
-        return !getGpuLevels().isEmpty() && new File(GPU_MAX_LEVEL).exists();
+        return !getGpuLevels().isEmpty() && new File(GPU_CAP_LEVEL).exists();
     }
 
-    public static int getGpuMaxLevel() {
-        return (int) parseLong(read(GPU_MAX_LEVEL), 0);
+    /** Cap the user asked for, as a level; 0 (the fastest) means no cap. */
+    public static int getGpuMaxLevel(Context ctx) {
+        return prefs(ctx).getInt(KEY_GPU_MAX, 0);
+    }
+
+    /** Fastest level allowed right now, after this app's cap and the cooling devices. */
+    public static int getGpuEffectiveMaxLevel() {
+        return (int) Math.max(parseLong(read(GPU_CAP_LEVEL), 0), parseLong(read(GPU_MAX_LEVEL), 0));
     }
 
     public static int getGpuMinLevel() {
@@ -546,13 +528,14 @@ public final class KernelController {
     }
 
     public static boolean setGpuMaxLevel(int level) {
-        return write(GPU_MAX_LEVEL, Integer.toString(level));
+        return write(GPU_CAP_LEVEL, Integer.toString(level));
     }
 
     public static boolean setGpuMinLevel(int level) {
         return write(GPU_MIN_LEVEL, Integer.toString(level));
     }
 
+    /** Just the current one when the driver pins its governor, as msm-adreno-tz does. */
     public static List<String> getGpuGovernors() {
         return splitWords(read(GPU_GOVERNORS));
     }
@@ -592,10 +575,6 @@ public final class KernelController {
         if (raw > 1000) return raw / 1000.0;
         if (raw > 150) return raw / 10.0;
         return raw;
-    }
-
-    public static String getGpuThermalLevel() {
-        return read(GPU_THERMAL_LEVEL);
     }
 
     public static boolean isGpuBusSplitSupported() {
@@ -708,13 +687,6 @@ public final class KernelController {
         triggerZramApply();
     }
 
-    /** Clears the user config and rebuilds zram0 with the vendor default (75%, lz4). */
-    public static void resetZram() {
-        SystemProperties.set(PROP_ZRAM_SIZE, "");
-        SystemProperties.set(PROP_ZRAM_ALGO, "");
-        triggerZramApply();
-    }
-
     private static void triggerZramApply() {
         // Fresh value every time so the init property trigger always fires.
         SystemProperties.set(PROP_ZRAM_APPLY, Long.toString(SystemClock.elapsedRealtime()));
@@ -774,8 +746,8 @@ public final class KernelController {
             if (isCoreToggleable(cpu) && !isCoreOnline(cpu)) setCoreOnline(cpu, true);
         }
         for (Cluster c : getClusters()) {
-            setCpuMinLimit(c, 0);
-            setCpuMaxLimit(c, FREQ_QOS_MAX);
+            setCpuMaxLimit(c, defaultCpuMax(c.policy));
+            setCpuMinLimit(c, defaultCpuMin(c.policy));
         }
         for (Cluster c : getClusters()) {
             if (getCpuGovernors(c.policy).contains(DEFAULT_CPU_GOVERNOR)) {
@@ -783,8 +755,8 @@ public final class KernelController {
             }
         }
         if (isGpuSupported()) {
-            // Max first: kgsl refuses a min level above (slower than) the max.
             setGpuMaxLevel(0);
+            // kgsl clamps this to its own slowest render level.
             setGpuMinLevel(getGpuLevels().size() - 1);
             if (getGpuGovernors().contains(DEFAULT_GPU_GOVERNOR)) {
                 setGpuGovernor(DEFAULT_GPU_GOVERNOR);
@@ -794,47 +766,99 @@ public final class KernelController {
             }
         }
 
+        boolean rebuildZram = isZramSupported() && hasSavedZram();
+        forgetSaved(ctx);
+        if (rebuildZram) triggerZramApply();
+        return rebuildZram;
+    }
+
+    private static boolean hasSavedZram() {
+        return !SystemProperties.get(PROP_ZRAM_SIZE, "").isEmpty()
+                || !getSavedZramAlgorithm().isEmpty();
+    }
+
+    /** Drops the saved values without touching any node. */
+    private static void forgetSaved(Context ctx) {
         SharedPreferences.Editor ed = prefs(ctx).edit();
         for (String key : prefs(ctx).getAll().keySet()) {
-            if (key.startsWith("km_") && !KEY_APPLY_ON_BOOT.equals(key)) ed.remove(key);
+            if (key.startsWith("km_") && !KEY_APPLY_ON_BOOT.equals(key)
+                    && !KEY_BOOT_ATTEMPTS.equals(key)) {
+                ed.remove(key);
+            }
         }
         ed.apply();
-
-        if (isZramSupported() && (getSavedZramPercent() >= 0
-                || !TextUtils.isEmpty(getSavedZramAlgorithm()))) {
-            resetZram();
-            return true;
+        if (hasSavedZram()) {
+            SystemProperties.set(PROP_ZRAM_SIZE, "");
+            SystemProperties.set(PROP_ZRAM_ALGO, "");
         }
-        return false;
     }
 
     /**
-     * Re-applies the saved values after boot. Waits for the QTI post-boot
-     * script first: it rewrites the governors and builds zram0 itself, and
-     * would otherwise race this.
+     * Re-applies the saved values after boot, or forgets them when "Apply at
+     * boot" is off, and then lets init apply the {@link KernelTweaks} props.
+     * Waits for the QTI post-boot scripts first: they write the same nodes.
      */
     public static void restoreOnBoot(Context context) {
         final Context ctx = context.getApplicationContext();
-        if (!isApplyOnBoot(ctx)) return;
         new Thread(() -> {
-            waitForPostBoot();
-            restoreNow(ctx);
+            // A framework restart also sends BOOT_COMPLETED, but the nodes keep
+            // their values through it.
+            if (!"1".equals(SystemProperties.get(PROP_TWEAKS_READY))) {
+                try {
+                    waitForPostBoot();
+                    countBootAttempt(ctx);
+                    if (isApplyOnBoot(ctx)) {
+                        restoreNow(ctx);
+                    } else {
+                        forgetSaved(ctx);
+                    }
+                    SystemProperties.set(PROP_TWEAKS_READY, "1");
+                } catch (RuntimeException e) {
+                    Log.e(TAG, "Boot restore failed", e);
+                }
+            }
+            SystemClock.sleep(BOOT_OK_MS);
+            prefs(ctx).edit().remove(KEY_BOOT_ATTEMPTS).apply();
         }, "KernelManagerRestore").start();
+    }
+
+    /**
+     * Keeps a bad value from locking the phone in a boot loop: the count is
+     * only cleared once a boot has lasted {@link #BOOT_OK_MS}, so after
+     * {@link #MAX_BOOT_ATTEMPTS} short boots in a row everything goes back to
+     * stock.
+     */
+    private static void countBootAttempt(Context ctx) {
+        SharedPreferences p = prefs(ctx);
+        int failed = p.getInt(KEY_BOOT_ATTEMPTS, 0);
+        SharedPreferences.Editor ed = p.edit().putInt(KEY_BOOT_ATTEMPTS, failed + 1);
+        if (failed >= MAX_BOOT_ATTEMPTS) {
+            Log.w(TAG, failed + " short boots in a row, dropping the kernel settings");
+            forgetSaved(ctx);
+            KernelTweaks.INSTANCE.resetAll(ctx);
+            ed.putBoolean(KEY_APPLY_ON_BOOT, false);
+        }
+        // commit(): this has to be on disk before anything is applied.
+        ed.commit();
     }
 
     private static void waitForPostBoot() {
         long deadline = SystemClock.elapsedRealtime() + POST_BOOT_TIMEOUT_MS;
-        while (!"1".equals(SystemProperties.get(PROP_POST_BOOT_DONE))
-                && SystemClock.elapsedRealtime() < deadline) {
+        while (!isPostBootDone() && SystemClock.elapsedRealtime() < deadline) {
             SystemClock.sleep(500);
         }
+    }
+
+    private static boolean isPostBootDone() {
+        if (!"1".equals(SystemProperties.get(PROP_POST_BOOT_DONE))) return false;
+        String memory = SystemProperties.get(PROP_MEMORY_POST_BOOT);
+        return memory.isEmpty() || "stopped".equals(memory);
     }
 
     static void restoreNow(Context ctx) {
         SharedPreferences p = prefs(ctx);
 
-        // Frequencies before hotplug: msm_performance sets up its QoS requests
-        // on first write and wants every policy reachable.
+        // Frequencies before hotplug: a policy with no core online rejects writes.
         for (Cluster c : getClusters()) {
             List<Long> freqs = getCpuFrequencies(c.policy);
             long min = p.getLong(KEY_CPU_MIN + c.policy, -1);
@@ -870,9 +894,7 @@ public final class KernelController {
             }
         }
 
-        if (isZramSupported() && getSavedZramPercent() >= 0) {
-            triggerZramApply();
-        }
+        if (isZramSupported() && hasSavedZram()) triggerZramApply();
         Log.i(TAG, "Restored kernel manager settings");
     }
 

@@ -17,9 +17,16 @@ sh_binary {
     required: ["init.kernel_manager.rc"],
 }
 
+sh_binary {
+    name: "init.kernel_manager.read_ahead.sh",
+    src: "init.kernel_manager.read_ahead.sh",
+    vendor: true,
+}
+
 prebuilt_etc {
     name: "init.kernel_manager.rc",
     src: "init.kernel_manager.rc",
     sub_dir: "init",
     vendor: true,
+    required: ["init.kernel_manager.read_ahead.sh"],
 }
