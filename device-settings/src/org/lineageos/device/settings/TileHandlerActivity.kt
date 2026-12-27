@@ -23,13 +23,16 @@ import android.os.Bundle
 import android.provider.Settings
 import android.service.quicksettings.TileService
 import android.util.Log
+import org.lineageos.device.settings.audio.DolbyTileService
 import org.lineageos.device.settings.bypasschrg.BypassChargingActivity
 import org.lineageos.device.settings.bypasschrg.BypassChargingTile
 import org.lineageos.device.settings.display.HbmTile
 import org.lineageos.device.settings.display.PwmTile
 import org.lineageos.device.settings.display.SaturationTileService
+import org.lineageos.device.settings.gamebar.GameBarSettingsActivity
+import org.lineageos.device.settings.gamebar.GameBarTileService
+import org.lineageos.device.settings.oreality.OrealityActivity
 import org.lineageos.device.settings.otg.OtgTileService
-import org.lineageos.device.settings.powershare.PowerShareTile
 
 class TileHandlerActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -80,12 +83,13 @@ class TileHandlerActivity : Activity() {
         private const val TAG = "TileHandlerActivity"
 
         private val TILE_ACTIVITY_MAP = mapOf(
+            GameBarTileService::class.java.name to GameBarSettingsActivity::class.java,
+            DolbyTileService::class.java.name to OrealityActivity::class.java,
             BypassChargingTile::class.java.name to BypassChargingActivity::class.java,
             HbmTile::class.java.name to DeviceSettingsActivity::class.java,
             PwmTile::class.java.name to DeviceSettingsActivity::class.java,
             OtgTileService::class.java.name to DeviceSettingsActivity::class.java,
             SaturationTileService::class.java.name to DeviceSettingsActivity::class.java,
-            PowerShareTile::class.java.name to DeviceSettingsActivity::class.java,
         )
     }
 }

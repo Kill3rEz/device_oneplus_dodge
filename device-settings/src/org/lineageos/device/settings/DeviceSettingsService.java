@@ -13,9 +13,11 @@ package org.lineageos.device.settings;
 
 import android.app.Service;
 import android.content.BroadcastReceiver;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.PackageManager;
 import android.os.IBinder;
 import android.os.UserHandle;
 import android.provider.Settings;
@@ -25,27 +27,29 @@ import android.util.Log;
 import androidx.annotation.Nullable;
 import androidx.preference.PreferenceManager;
 
+import org.lineageos.device.settings.audio.AudioEffects;
 import org.lineageos.device.settings.bypasschrg.BypassChargingController;
 import org.lineageos.device.settings.bypasschrg.BypassChargingManager;
+import org.lineageos.device.settings.bypasschrg.BypassChargingTile;
 import org.lineageos.device.settings.display.AodBrightnessController;
-import org.lineageos.device.settings.slider.SliderPopup;
 import org.lineageos.device.settings.display.DisplayModeController;
 import org.lineageos.device.settings.display.HbmController;
 import org.lineageos.device.settings.display.PwmController;
-import org.lineageos.device.settings.display.SaturationController;
-import org.lineageos.device.settings.audio.AudioEffects;
 import org.lineageos.device.settings.display.SunlightBoostController;
 import org.lineageos.device.settings.fastcharge.FastChargeController;
+import org.lineageos.device.settings.gamebar.GameBar;
+import org.lineageos.device.settings.gamebar.GameBarMonitorService;
 import org.lineageos.device.settings.haptics.OHapticsController;
 import org.lineageos.device.settings.otg.OtgController;
+import org.lineageos.device.settings.powershare.PowerShareController;
 import org.lineageos.device.settings.touch.TouchController;
 
 public class DeviceSettingsService extends Service {
     private static final String TAG = "DeviceSettingsService";
+    private static final String KEY_LEGACY_MIN_REFRESH_RATE_CLEARED =
+            "legacy_min_refresh_rate_cleared";
 
     private BroadcastReceiver mReceiver;
-    private BroadcastReceiver mSliderReceiver;
-    private SliderPopup mSliderPopup;
 
     @Override
     public void onCreate() {
@@ -97,8 +101,18 @@ public class DeviceSettingsService extends Service {
         initializeAodBrightness();
         initializeHaptics();
         initializeOtg();
-        initializeSaturation();
         initializeTouch();
+        initializePowerShare();
+        initializeGameBar();
+        clearLegacyRefreshRate();
+    }
+
+    private void initializePowerShare() {
+        try {
+            PowerShareController.INSTANCE.resumeBatteryGuard(this);
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to resume the reverse charging battery guard", e);
+        }
     }
 
     private void initializeTouch() {
@@ -106,14 +120,6 @@ public class DeviceSettingsService extends Service {
             TouchController.restore(this);
         } catch (Exception e) {
             Log.e(TAG, "Failed to restore touch modes", e);
-        }
-    }
-
-    private void initializeSaturation() {
-        try {
-            SaturationController.restore(this);
-        } catch (Exception e) {
-            Log.e(TAG, "Failed to restore display saturation", e);
         }
     }
 
@@ -173,9 +179,20 @@ public class DeviceSettingsService extends Service {
             // survive an app crash), so sync the hardware with the persisted state first
             controller.reconcileHardwareState();
             BypassChargingManager.notifyStateChanged(this, controller.getState());
+            showBypassTile(!controller.isFrameworkManaged());
             if (Constants.DEBUG) Log.i(TAG, "BypassCharging initialized");
         } catch (Exception e) {
             Log.e(TAG, "Failed to initialize BypassCharging", e);
+        }
+    }
+
+    private void showBypassTile(boolean show) {
+        final ComponentName tile = new ComponentName(this, BypassChargingTile.class);
+        final int state = show ? PackageManager.COMPONENT_ENABLED_STATE_DEFAULT
+                : PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
+        final PackageManager pm = getPackageManager();
+        if (pm.getComponentEnabledSetting(tile) != state) {
+            pm.setComponentEnabledSetting(tile, state, PackageManager.DONT_KILL_APP);
         }
     }
 
@@ -198,6 +215,56 @@ public class DeviceSettingsService extends Service {
             if (Constants.DEBUG) Log.i(TAG, "PWM initialized");
         } catch (Exception e) {
             Log.e(TAG, "Failed to initialize PWM", e);
+        }
+    }
+
+    private void initializeGameBar() {
+        if (Constants.DEBUG) Log.i(TAG, "Initializing GameBar");
+        try {
+            var prefs = PreferenceManager.getDefaultSharedPreferences(this);
+            boolean masterEnabled = prefs.getBoolean("game_bar_enable", false);
+            boolean hasAutoApps = ! TextUtils.isEmpty(
+                    prefs.getString(Constants.KEY_GAMEBAR_AUTO_APPS, ""));
+
+            if (Constants.DEBUG) Log.i(TAG, "GameBar: master=" + masterEnabled + ", autoApps=" + hasAutoApps);
+
+            if (masterEnabled) {
+                GameBar.getInstance(this).applyPreferences();
+                GameBar.getInstance(this).show();
+            }
+
+            if (masterEnabled || hasAutoApps) {
+                GameBarMonitorService.notifyStateChanged(this);
+            }
+
+            if (Constants.DEBUG) Log.i(TAG, "GameBar initialized");
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to initialize GameBar", e);
+        }
+    }
+
+    private void clearLegacyRefreshRate() {
+        // The refresh rate is owned by the system display settings now. MIN may
+        // have been written by the old refresh rate service (1 for auto, its fixed
+        // rate, or an HBM pin it never got to restore), and a leftover value would
+        // floor every peak rate picked in the display settings. Unset it once so
+        // the minimum starts from the system default; the display settings list
+        // sets it from then on.
+        try {
+            var prefs = PreferenceManager.getDefaultSharedPreferences(this);
+            if (prefs.getBoolean(KEY_LEGACY_MIN_REFRESH_RATE_CLEARED, false)) {
+                return;
+            }
+            if (HbmController.getInstance(this).isHbmEnabled()) {
+                // MIN is pinned (and backed up) by HBM; try again on the next start
+                return;
+            }
+            Settings.System.putStringForUser(getContentResolver(),
+                    Settings.System.MIN_REFRESH_RATE, null, UserHandle.USER_CURRENT);
+            prefs.edit().putBoolean(KEY_LEGACY_MIN_REFRESH_RATE_CLEARED, true).commit();
+            Log.i(TAG, "Cleared the legacy minimum refresh rate");
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to clear the legacy minimum refresh rate", e);
         }
     }
 
@@ -244,23 +311,6 @@ public class DeviceSettingsService extends Service {
             Log.e(TAG, "Failed to register receivers", e);
             mReceiver = null;
         }
-
-        // The KeyHandler runs in system_server, so the slider popup is drawn here.
-        mSliderPopup = new SliderPopup(this);
-        mSliderReceiver = new BroadcastReceiver() {
-            @Override
-            public void onReceive(Context context, Intent intent) {
-                mSliderPopup.show(intent.getIntExtra(Constants.EXTRA_SLIDER_POSITION_VALUE, 0));
-            }
-        };
-        try {
-            registerReceiver(mSliderReceiver,
-                    new IntentFilter(Constants.ACTION_UPDATE_SLIDER_POSITION),
-                    Context.RECEIVER_NOT_EXPORTED);
-        } catch (Exception e) {
-            Log.e(TAG, "Failed to register the slider receiver", e);
-            mSliderReceiver = null;
-        }
     }
 
     private void unregisterReceivers() {
@@ -269,12 +319,6 @@ public class DeviceSettingsService extends Service {
                 unregisterReceiver(mReceiver);
             } catch (Exception ignored) {}
             mReceiver = null;
-        }
-        if (mSliderReceiver != null) {
-            try {
-                unregisterReceiver(mSliderReceiver);
-            } catch (Exception ignored) {}
-            mSliderReceiver = null;
         }
     }
 
@@ -295,6 +339,15 @@ public class DeviceSettingsService extends Service {
         // panel has left DPMS_ON. Sunlight boost keeps ownership and releases it
         // after the next screen-on; the displayed state is synced on screen-on.
 
+        // Stop GameBar
+        try {
+            GameBar.getInstance(this).hide();
+            Intent svc = new Intent(this, GameBarMonitorService.class);
+            stopService(svc);
+            if (Constants.DEBUG) Log.i(TAG, "GameBar stopped on screen off");
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to stop GameBar on screen off", e);
+        }
     }
 
     private void handleScreenOn() {
@@ -309,6 +362,20 @@ public class DeviceSettingsService extends Service {
             Log.e(TAG, "Failed to sync HBM state on screen on", e);
         }
 
+        // Restart GameBar if needed
+        try {
+            var prefs = PreferenceManager.getDefaultSharedPreferences(this);
+            boolean masterEnabled = prefs.getBoolean("game_bar_enable", false);
+            boolean hasAutoApps = ! TextUtils.isEmpty(
+                    prefs.getString(Constants.KEY_GAMEBAR_AUTO_APPS, ""));
+
+            if (masterEnabled || hasAutoApps) {
+                GameBarMonitorService.notifyStateChanged(this);
+                if (Constants.DEBUG) Log.i(TAG, "GameBar restarted on screen on");
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to restart GameBar on screen on", e);
+        }
     }
 
     // ===== Power Event Handlers =====

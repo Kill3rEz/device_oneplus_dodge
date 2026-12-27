@@ -18,15 +18,20 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.android.axion.compose.preferences.ClickablePreference
 import com.android.axion.compose.preferences.PreferenceGroup
 import com.android.axion.compose.preferences.SwitchPreference
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.lineageos.device.settings.R
 import org.lineageos.device.settings.fastcharge.FastChargeController
@@ -100,6 +105,8 @@ private fun healthText(health: Int): String = stringResource(
 @Composable
 fun ChargingScreen(contentPadding: PaddingValues, onOpenBypass: () -> Unit) {
     val context = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val scope = rememberCoroutineScope()
     val fastCharge = remember { FastChargeController.getInstance(context) }
     val fastSupported = fastCharge.isSupported
     var fastOn by remember { mutableStateOf(fastCharge.isFastChargingEnabled) }
@@ -107,23 +114,48 @@ fun ChargingScreen(contentPadding: PaddingValues, onOpenBypass: () -> Unit) {
     var battery by remember { mutableStateOf<BatteryStatus?>(null) }
     var shareSupported by remember { mutableStateOf(false) }
     var shareOn by remember { mutableStateOf(false) }
+    var shareBusy by remember { mutableStateOf(false) }
     var otg by remember { mutableStateOf<Boolean?>(null) }
+    var otgBusy by remember { mutableStateOf(false) }
 
-    suspend fun refreshSharing() = withContext(Dispatchers.IO) {
-        val share = PowerShareController.isEnabled()
-        val otgState = OtgController.getState()
-        withContext(Dispatchers.Main) {
-            shareSupported = share != null
-            shareOn = share == true
-            otg = otgState
+    fun toast(message: Int) = Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+
+    // Both writes reach the charger firmware and can take over half a second
+    fun setShare(enable: Boolean) {
+        shareBusy = true
+        scope.launch {
+            val allowed = !enable || withContext(Dispatchers.IO) { PowerShareController.isAllowed(context) }
+            val done = allowed && withContext(Dispatchers.IO) { PowerShareController.setEnabled(context, enable) }
+            shareOn = withContext(Dispatchers.IO) { PowerShareController.isEnabled() == true }
+            shareBusy = false
+            if (!allowed) toast(R.string.powershare_low_battery) else if (!done) toast(R.string.parts_write_failed)
         }
     }
 
-    LaunchedEffect(Unit) {
-        refreshSharing()
-        while (isActive) {
-            battery = withContext(Dispatchers.IO) { readBattery(context) }
-            delay(2000)
+    fun setOtg(enable: Boolean) {
+        otgBusy = true
+        scope.launch {
+            val done = withContext(Dispatchers.IO) { OtgController.setEnabled(context, enable) }
+            otg = withContext(Dispatchers.IO) { OtgController.getState() }
+            otgBusy = false
+            if (!done) toast(R.string.parts_write_failed)
+        }
+    }
+
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            val otgState = withContext(Dispatchers.IO) { OtgController.getState() }
+            if (!otgBusy) otg = otgState
+            while (isActive) {
+                // Sharing can also end by itself or from its Quick Settings tile
+                val share = withContext(Dispatchers.IO) { PowerShareController.isEnabled() }
+                if (!shareBusy) {
+                    shareSupported = share != null
+                    shareOn = share == true
+                }
+                battery = withContext(Dispatchers.IO) { readBattery(context) }
+                delay(2000)
+            }
         }
     }
 
@@ -204,14 +236,9 @@ fun ChargingScreen(contentPadding: PaddingValues, onOpenBypass: () -> Unit) {
                             title = stringResource(R.string.powershare_title),
                             summary = stringResource(R.string.powershare_summary),
                             checked = shareOn,
+                            enabled = !shareBusy,
                             customIcon = { VectorIcon(Icons.Rounded.BatteryChargingFull) },
-                            onCheckedChange = { enable ->
-                                if (PowerShareController.setEnabled(context, enable)) {
-                                    shareOn = enable
-                                } else {
-                                    Toast.makeText(context, R.string.parts_write_failed, Toast.LENGTH_SHORT).show()
-                                }
-                            },
+                            onCheckedChange = { setShare(it) },
                         )
                     }
                 }
@@ -221,14 +248,9 @@ fun ChargingScreen(contentPadding: PaddingValues, onOpenBypass: () -> Unit) {
                             title = stringResource(R.string.usb_otg_title),
                             summary = stringResource(R.string.usb_otg_summary),
                             checked = otg == true,
+                            enabled = !otgBusy,
                             customIcon = { VectorIcon(Icons.Rounded.Usb) },
-                            onCheckedChange = { enable ->
-                                if (OtgController.setEnabled(context, enable)) {
-                                    otg = enable
-                                } else {
-                                    Toast.makeText(context, R.string.parts_write_failed, Toast.LENGTH_SHORT).show()
-                                }
-                            },
+                            onCheckedChange = { setOtg(it) },
                         )
                     }
                 }

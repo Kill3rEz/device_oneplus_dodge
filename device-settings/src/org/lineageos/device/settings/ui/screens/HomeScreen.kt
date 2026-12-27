@@ -83,6 +83,7 @@ class HubActions(
     val cpu: () -> Unit,
     val gpu: () -> Unit,
     val tweaks: () -> Unit,
+    val gameBar: () -> Unit,
     val bypass: () -> Unit,
 )
 
@@ -291,6 +292,10 @@ private fun SoundTab(padding: PaddingValues, go: HubActions) {
 
 @Composable
 private fun PerformanceTab(padding: PaddingValues, go: HubActions) {
+    val context = LocalContext.current
+    val prefs = remember { defaultPrefs(context) }
+    var gameBarOn by remember { mutableStateOf(prefs.getBoolean("game_bar_enable", false)) }
+    OnResume { gameBarOn = prefs.getBoolean("game_bar_enable", false) }
     val colors = MaterialTheme.colorScheme
     EntryList(padding) {
         LabEntry(
@@ -328,6 +333,18 @@ private fun PerformanceTab(padding: PaddingValues, go: HubActions) {
             containerColor = colors.primaryContainer,
             contentColor = colors.onPrimaryContainer,
             onClick = go.tweaks,
+        )
+        LabEntry(
+            title = stringResource(R.string.game_bar_title),
+            summary = stringResource(R.string.game_bar_summary),
+            status = stringResource(if (gameBarOn) R.string.on else R.string.off),
+            active = gameBarOn,
+            icon = painterResource(R.drawable.ic_game_bar),
+            restShape = MaterialShapes.Pentagon,
+            pressedShape = MaterialShapes.Cookie7Sided,
+            containerColor = colors.tertiaryContainer,
+            contentColor = colors.onTertiaryContainer,
+            onClick = go.gameBar,
         )
     }
 }

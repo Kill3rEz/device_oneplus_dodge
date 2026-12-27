@@ -78,7 +78,7 @@ fun BypassChargingScreen(contentPadding: PaddingValues) {
                     onCheckedChange = { enable ->
                         if (enable) controller.enableBypassCharging()
                         else controller.disableBypassCharging()
-                        enabled = enable
+                        enabled = controller.bypassChargingStatus != Constants.BYPASS_OFF
                     },
                 )
             }

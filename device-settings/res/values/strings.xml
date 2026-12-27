@@ -68,8 +68,10 @@
     <string name="haptic_intensity_title">Haptic intensity</string>
     <string name="haptic_intensity_summary">Touches, gestures and keyboard</string>
     <string name="haptic_style_title">How touches feel</string>
-    <string name="haptic_style_crisp">Crisp</string>
-    <string name="haptic_style_gentle">Gentle</string>
+    <string name="haptic_style_op13_crisp">OnePlus 13 Crisp</string>
+    <string name="haptic_style_op13_gentle">OnePlus 13 Gentle</string>
+    <string name="haptic_style_yaap_gentle">YAAP Gentle</string>
+    <string name="haptic_style_yaap_crisp">YAAP Crisp</string>
     <string name="haptic_style_richtap">RichTap</string>
     <string name="haptic_strength_light">Light</string>
     <string name="haptic_strength_strong">Strong</string>
@@ -109,6 +111,10 @@
     <string name="bypass_charging_progress_for_app_fallback">Charging for app: %1$d%% / %2$d%%</string>
     <string name="bypass_charging_app_picker_title">Turn on bypass charging for these apps</string>
     <string name="add_bypass_charging_package_title">Add app</string>
+    <string name="bypass_notification_title">Bypass charging on</string>
+    <string name="bypass_notification_text">Running on the charger. The battery stays at %1$d%%.</string>
+    <string name="bypass_notification_app">Running on the charger while %1$s is open.</string>
+    <string name="bypass_notification_turn_off">Turn off</string>
     <string name="bypass_app_monitor_title">Bypass charging monitor service</string>
     <string name="bypass_app_monitor_desc">Turns on bypass charging when a listed app is open</string>
     <!-- Bypass notification text -->
@@ -283,30 +289,8 @@
     <string name="aod_brightness_high">High (50 nits)</string>
     <string name="aod_brightness_low">Low (10 nits)</string>
 
-    <!-- Refresh Rate Settings -->
-    <string name="refresh_rate_title">Refresh rate</string>
-    <string name="refresh_rate_app_title">Per-App Refresh Rate</string>
-    <string name="refresh_rate_app_summary">Set a refresh rate for each app</string>
-    <string name="refresh_rate_settings">Display Refresh Rate</string>
-    <string name="refresh_rate_global_title">Global Refresh Rate</string>
-    <string name="refresh_rate_global_summary">Default refresh rate for all apps</string>
-    <string name="refresh_rate_overrides_title">Per-App Overrides</string>
-    <string name="refresh_rate_app_title_dialog">Select Refresh Rate</string>
-    <string name="no_app_overrides">No apps added</string>
-    <string name="ltpo_title">LTPO (adaptive refresh rate)</string>
-    <string name="ltpo_summary">Lets the screen drop to 1 Hz when nothing is moving, to save battery</string>
-    <string name="ltpo_tile_label">LTPO</string>
-    <string name="ltpo_tile_description">Toggle adaptive (LTPO) refresh rate</string>
-    <string name="ltpo_adaptive">Adaptive</string>
-    <string name="ltpo_fixed">Fixed</string>
-    <string name="refresh_rate_auto">Auto</string>
-    <string name="refresh_rate_60hz" translatable="false"> 60 Hz</string>
-    <string name="refresh_rate_90hz" translatable="false"> 90 Hz</string>
-    <string name="refresh_rate_120hz" translatable="false">120 Hz</string>
-
-    <!-- HBM/PWM/RefreshRate tile messages -->
+    <!-- HBM/PWM tile messages -->
     <string name="hbm_unavailable_pwm_active">PWM is active</string>
-    <string name="refresh_rate_locked_hbm">Locked at 120Hz (HBM)</string>
 
     <!-- Generic -->
     <string name="delete">Delete</string>
@@ -416,7 +400,8 @@
 
     <string name="ab_learning_title">Learning</string>
     <string name="ab_memory">Remember my adjustments</string>
-    <string name="ab_memory_summary">How long your brightness slider changes are kept</string>
+    <string name="ab_memory_summary">How long your brightness slider changes are kept after the screen turns off</string>
+    <string name="ab_memory_screen_off">Until the screen turns off</string>
     <string name="ab_memory_default">System default</string>
     <string name="ab_forget">Forget my adjustments</string>
     <string name="ab_forget_summary">Clear what was learned from the brightness slider</string>
@@ -442,10 +427,10 @@
     <string name="kernel_cluster_offline">Offline</string>
     <string name="kernel_cpu_min_title">Minimum frequency</string>
     <string name="kernel_cpu_max_title">Maximum frequency</string>
-    <string name="kernel_cpu_max_limited">%1$s · limited to %2$s by heat</string>
+    <string name="kernel_cpu_max_limited">%1$s · limited to %2$s right now</string>
     <string name="kernel_cpu_governor_title">Governor</string>
     <string name="kernel_core_control_title">Core control</string>
-    <string name="kernel_core_control_note">Turning off cores saves battery but slows down heavy tasks. CPU 0 always stays on.</string>
+    <string name="kernel_core_control_note">Turning off cores saves battery but slows down heavy tasks. CPU 0 and at least one more core always stay on.</string>
     <string name="kernel_core_title">CPU %1$d</string>
     <string name="kernel_core_offline">Offline</string>
     <string name="kernel_zram_title">ZRAM</string>
@@ -518,6 +503,7 @@
     <string name="charging_sharing_title">Share power</string>
     <string name="powershare_title">Reverse wireless charging</string>
     <string name="powershare_summary">Charge earbuds, a watch or another phone placed on the back</string>
+    <string name="powershare_low_battery">Not available on low battery or in battery saver</string>
 
     <!-- Display additions -->
     <string name="color_category_title">Color</string>

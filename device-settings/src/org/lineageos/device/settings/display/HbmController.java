@@ -33,6 +33,7 @@ public class HbmController {
     // included; adfr_min_fps goes back to 0 (LTPO).
     private static final float HBM_FRAMERATE = MAX;
     private static final String KEY_BACKUP_AUTO_BRIGHTNESS = "hbm_backup_auto_brightness";
+    private static final String KEY_PENDING_EXIT = "hbm_pending_exit";
     // Marker plus raw MIN/PEAK strings; a missing string means the setting was unset
     private static final String KEY_BACKUP_REFRESH_RATE = "hbm_backup_refresh_rate";
     private static final String KEY_BACKUP_MIN_REFRESH_RATE = "hbm_backup_min_rate";
@@ -68,7 +69,14 @@ public class HbmController {
      * off, a pin still held (e.g. the process died between taking it and the
      * release) is released too. Returns the live state.
      */
-    public boolean syncState() {
+    public synchronized boolean syncState() {
+        if (mSharedPrefs.getBoolean(KEY_PENDING_EXIT, false)) {
+            if ("1".equals(FileUtils.readLineTrimmed(Constants.NODE_HBM))) {
+                disableHbm();
+            } else {
+                mSharedPrefs.edit().remove(KEY_PENDING_EXIT).commit();
+            }
+        }
         boolean nodeState = isHbmEnabled();
         boolean prefState = mSharedPrefs.getBoolean(Constants.KEY_HBM, false);
         if (prefState != nodeState) {
@@ -87,7 +95,7 @@ public class HbmController {
         return nodeState;
     }
 
-    public boolean enableHbm() {
+    public synchronized boolean enableHbm() {
         if (!FileUtils.isFileWritable(Constants.NODE_HBM)) {
             Log.w(TAG, "HBM node is not writable");
             return false;
@@ -116,7 +124,7 @@ public class HbmController {
         return true;
     }
 
-    public boolean disableHbm() {
+    public synchronized boolean disableHbm() {
         if (!FileUtils.isFileWritable(Constants.NODE_HBM)) {
             Log.w(TAG, "HBM node is not writable");
             return false;
@@ -135,7 +143,7 @@ public class HbmController {
         boolean autoBrightnessEnabled = isAutoBrightnessEnabled();
         mSharedPrefs.edit()
                 .putBoolean(KEY_BACKUP_AUTO_BRIGHTNESS, autoBrightnessEnabled)
-                .apply();
+                .commit();
 
         if (autoBrightnessEnabled) {
             setAutoBrightness(false);
@@ -147,14 +155,15 @@ public class HbmController {
 
         // 3. Write HBM sysfs node; only persist pref when the node matches
         if (!writeHbmNode(true)) {
-            // The kernel refused (e.g. panel not fully on): undo steps 1 and 2 so
-            // a failed enable does not leave auto-brightness off and RR pinned.
             restoreAutoBrightness();
             releaseRefreshRate();
             Log.i(TAG, "HBM enable failed; refresh rate restored");
             return false;
         }
-        mSharedPrefs.edit().putBoolean(Constants.KEY_HBM, true).commit();
+        mSharedPrefs.edit()
+                .putBoolean(Constants.KEY_HBM, true)
+                .remove(KEY_PENDING_EXIT)
+                .commit();
         Log.i(TAG, "HBM sysfs node enabled");
         return true;
     }
@@ -162,19 +171,39 @@ public class HbmController {
     private boolean disableHbmInternal() {
         // 1. Disable HBM sysfs node first, so the panel leaves HBM before the
         // refresh rate is allowed to switch again.
-        if (!writeHbmNode(false)) {
-            return false;
-        }
+        boolean nodeOff = writeHbmNode(false);
 
         // 2. Restore auto-brightness if it was enabled before
         restoreAutoBrightness();
 
-        mSharedPrefs.edit().putBoolean(Constants.KEY_HBM, false).commit();
+        if (!nodeOff) {
+            // The kernel refuses hbm_max writes unless the panel is fully on. HBM is
+            // still on, so the refresh rate stays pinned: syncState() finishes the
+            // exit and releases the pin at the next screen on.
+            mSharedPrefs.edit().putBoolean(KEY_PENDING_EXIT, true).commit();
+            return false;
+        }
+
+        mSharedPrefs.edit()
+                .putBoolean(Constants.KEY_HBM, false)
+                .remove(KEY_PENDING_EXIT)
+                .commit();
 
         // 3. Restore the refresh rate pinned by enableHbmInternal()
         releaseRefreshRate();
         Log.i(TAG, "HBM sysfs node disabled; refresh rate restored");
         return true;
+    }
+
+    private void restoreAutoBrightness() {
+        if (!mSharedPrefs.contains(KEY_BACKUP_AUTO_BRIGHTNESS)) {
+            return;
+        }
+        if (mSharedPrefs.getBoolean(KEY_BACKUP_AUTO_BRIGHTNESS, false)) {
+            setAutoBrightness(true);
+            Log.i(TAG, "Auto-brightness restored");
+        }
+        mSharedPrefs.edit().remove(KEY_BACKUP_AUTO_BRIGHTNESS).commit();
     }
 
     private boolean writeHbmNode(boolean enable) {
@@ -189,15 +218,6 @@ public class HbmController {
             return false;
         }
         return true;
-    }
-
-    /** Re-enable auto-brightness if HBM parked it, then drop the backup. */
-    private void restoreAutoBrightness() {
-        if (mSharedPrefs.getBoolean(KEY_BACKUP_AUTO_BRIGHTNESS, false)) {
-            setAutoBrightness(true);
-            Log.i(TAG, "Auto-brightness restored");
-        }
-        mSharedPrefs.edit().remove(KEY_BACKUP_AUTO_BRIGHTNESS).commit();
     }
 
     /**

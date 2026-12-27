@@ -20,6 +20,7 @@ import org.lineageos.device.settings.ui.screens.ChargingScreen
 import org.lineageos.device.settings.ui.screens.CoreControlScreen
 import org.lineageos.device.settings.ui.screens.CpuScreen
 import org.lineageos.device.settings.ui.screens.DisplayScreen
+import org.lineageos.device.settings.ui.screens.GameBarSettingsScreen
 import org.lineageos.device.settings.ui.screens.GpuScreen
 import org.lineageos.device.settings.ui.screens.HubActions
 import org.lineageos.device.settings.ui.screens.HomeScreen
@@ -47,6 +48,7 @@ enum class DeviceSettingsDest(val route: String) {
     Gpu("gpu"),
     Speaker("speaker"),
     Tweaks("tweaks"),
+    GameBar("gamebar"),
 }
 
 @Composable
@@ -66,6 +68,7 @@ private fun titleOf(route: String): String = when (route) {
     DeviceSettingsDest.Gpu.route -> stringResource(R.string.kernel_gpu_title)
     DeviceSettingsDest.Speaker.route -> stringResource(R.string.clear_speaker_title)
     DeviceSettingsDest.Tweaks.route -> stringResource(R.string.tweak_title)
+    DeviceSettingsDest.GameBar.route -> stringResource(R.string.game_bar_title)
     else -> stringResource(R.string.device_title)
 }
 
@@ -109,6 +112,7 @@ fun DeviceSettingsApp(
                     cpu = open(DeviceSettingsDest.Cpu),
                     gpu = open(DeviceSettingsDest.Gpu),
                     tweaks = open(DeviceSettingsDest.Tweaks),
+                    gameBar = open(DeviceSettingsDest.GameBar),
                     bypass = open(DeviceSettingsDest.Bypass),
                 ),
                 onFinish = onFinish,
@@ -141,5 +145,6 @@ fun DeviceSettingsApp(
         DeviceSettingsDest.OHaptics -> Page(start, onFinish) { OHapticsScreen(contentPadding = it) }
         DeviceSettingsDest.Speaker -> Page(start, onFinish) { SpeakerScreen(contentPadding = it) }
         DeviceSettingsDest.Tweaks -> Page(start, onFinish) { TweaksScreen(contentPadding = it) }
+        DeviceSettingsDest.GameBar -> Page(start, onFinish) { GameBarSettingsScreen(contentPadding = it) }
     }
 }

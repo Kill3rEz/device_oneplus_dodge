@@ -93,6 +93,8 @@ public class Constants {
     public static final Map<String, String> sBooleanNodePreferenceMap = new HashMap<>();
     public static final Map<String, String> sStringNodePreferenceMap = new HashMap<>();
 
+    /* GameBar */
+    public static final String KEY_GAMEBAR_AUTO_APPS = "game_bar_auto_apps";
 
     /* OnePulse PWM */
     public static final String NODE_ONEPULSE_PWM = "/sys/kernel/oplus_display/pwm_onepulse";
@@ -173,28 +175,7 @@ public class Constants {
      *  while HBM is on, 0 on release; LTPO is otherwise always on. */
     public static final String NODE_ADFR_MIN_FPS = "/sys/kernel/oplus_display/min_fps";
 
-    /** LTPO (adaptive refresh) master switch: on = panel self-refresh floor is
-     *  dynamic (min_fps 0 -> kernel maps to 1: 20Hz active floor, 1Hz idle),
-     *  off = panel pinned to the mode rate (no idle drop). Only read by the
-     *  refreshrate package, which is no longer registered: LTPO stays on. */
-    public static final String KEY_LTPO_ENABLED = "ltpo_enabled";
-
-    /** Broadcast sent whenever the LTPO master switch changes, so the QS tile
-     *  (LtpoTile) and any other UI stays in sync. Package-scoped, same app. */
-    public static final String ACTION_LTPO_STATE_CHANGED =
-            "org.lineageos.device.settings.action.LTPO_STATE_CHANGED";
-
-    /** Refresh rate */
-    public static final String KEY_REFRESH_RATE_MODE = "refresh_rate_mode";
-    /** SharedPreferences key for per-app refresh rate overrides (pipe-separated "pkg:fps|pkg:fps") */
-    public static final String KEY_REFRESH_RATE_APPS = "refresh_rate_apps";
-    /** 0 = auto: leave the system refresh rate settings untouched */
-    public static final int REFRESH_RATE_DEFAULT = 0;
-
     /* USB OTG */
     public static final String NODE_USB_OTG = "/sys/class/oplus_chg/usb/otg_switch";
     public static final String KEY_USB_OTG = "usb_otg_enabled";
-
-    /* Display Saturation */
-    public static final String KEY_DISPLAY_SATURATION = "display_saturation";
 }

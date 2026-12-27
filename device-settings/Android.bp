@@ -18,7 +18,12 @@ android_app {
     system_ext_specific: true,
     privileged: true,
     init_rc: ["init.device.settings.rc"],
-    overrides: ["XiaomiDolby"],
+    // Dolby lives in the Audio effects page. MusicFX and AudioFX were overridden by LunarisDolby.
+    overrides: [
+        "LunarisDolby",
+        "MusicFX",
+        "AudioFX",
+    ],
 
     static_libs: [
         "ax_compose",
@@ -39,6 +44,7 @@ android_app {
         "androidx.graphics_graphics-shapes",
         "androidx.lifecycle_lifecycle-runtime-compose",
         "androidx.preference_preference",
+        "kotlinx-coroutines-android",
         "kotlinx-coroutines-core",
         "kotlin-stdlib",
         "vendor.aospa.powershare-V1-java",

@@ -68,14 +68,15 @@ public final class OtgController {
         return true;
     }
 
+    /** Writes back the user's choice after a boot. Never chosen: the driver's default stays. */
     public static void restoreOnBoot(Context context) {
         final Context appContext = context.getApplicationContext();
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(appContext);
+        final SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(appContext);
         if (!isSystemUser() || !prefs.contains(Constants.KEY_USB_OTG)) {
             return;
         }
-        final boolean wanted = prefs.getBoolean(Constants.KEY_USB_OTG, false);
         new Thread(() -> {
+            // init opens the node to us only after boot, once the charger driver is up
             long deadline = SystemClock.elapsedRealtime() + WAIT_TIMEOUT_MS;
             while (SystemClock.elapsedRealtime() < deadline) {
                 if (FileUtils.isFileWritable(Constants.NODE_USB_OTG)) {
@@ -83,14 +84,18 @@ public final class OtgController {
                 }
                 SystemClock.sleep(500);
             }
-            if (getState() != null) {
-                String target = wanted ? "1" : "0";
-                FileUtils.writeLine(Constants.NODE_USB_OTG, target);
-                requestTileUpdate(appContext);
-                Log.i(TAG, "Restored USB OTG state: " + wanted);
-            } else {
+            final Boolean current = getState();
+            if (current == null) {
                 Log.w(TAG, "USB OTG node not ready during boot restore");
+                return;
             }
+            // Read now: the switch may have been used while waiting
+            final boolean wanted = prefs.getBoolean(Constants.KEY_USB_OTG, current);
+            if (wanted != current) {
+                FileUtils.writeLine(Constants.NODE_USB_OTG, wanted ? "1" : "0");
+                Log.i(TAG, "Restored USB OTG state: " + wanted);
+            }
+            requestTileUpdate(appContext);
         }, "OtgRestore").start();
     }
 

@@ -142,5 +142,11 @@
         android:key="gaming"
         android:title="@string/gaming_category_title">
 
+        <Preference
+            android:key="game_bar"
+            android:icon="@drawable/ic_game_bar"
+            android:title="@string/game_bar_title"
+            android:summary="@string/game_bar_summary" />
+
     </PreferenceCategory>
 </PreferenceScreen>
