@@ -1,3 +1,7 @@
+# Audio
+persist.audio.stereo_spatialization u:object_r:exported_system_prop:s0
+ro.oplus.audio.                     u:object_r:exported_system_prop:s0
+
 # Camera
 ro.camera.                          u:object_r:exported_system_prop:s0
 oppo.switch.video.beauty            u:object_r:exported_system_prop:s0
