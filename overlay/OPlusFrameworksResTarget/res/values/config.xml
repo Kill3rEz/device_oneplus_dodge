@@ -366,6 +366,14 @@
         <item>0</item>
     </integer-array>
 
+    <!-- Fingerprint unlock with the screen off -->
+    <bool name="config_screen_off_udfps_enabled">true</bool>
+    <bool name="config_screen_off_udfps_default_on">true</bool>
+
+    <!-- Pocket detection: proximity covered and less than 3 lux -->
+    <bool name="config_pocketModeSupported">true</bool>
+    <bool name="config_pocketUseLightSensor">true</bool>
+
     <!-- The bounding path of the cutout region of the main built-in display.
          Must either be empty if there is no cutout region, or a string that is parsable by
          {@link android.util.PathParser}.
