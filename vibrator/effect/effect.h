@@ -29,6 +29,7 @@
 
 #ifndef QTI_VIBRATOR_EFFECT_STREAM_H
 #define QTI_VIBRATOR_EFFECT_STREAM_H
+#include <stdint.h>
 #include <sys/types.h>
 
 struct effect_stream {
@@ -39,5 +40,26 @@ struct effect_stream {
 };
 
 const struct effect_stream* get_effect_stream(uint32_t effect_id);
+
+/* Which user intensity applies to what the HAL is about to play. */
+enum effect_intensity {
+    EFFECT_INTENSITY_TOUCH = 0,     /* effects, primitives and short pulses */
+    EFFECT_INTENSITY_VIBRATION = 1, /* ringtones, notifications, alarms */
+};
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/*
+ * Applies the user's intensity to a FF magnitude (1..0x7fff). Every effect
+ * library selected with qti_vibrator/effect_lib has to provide it; return
+ * @magnitude to leave the strength alone.
+ */
+int16_t scale_effect_magnitude(uint32_t intensity, int16_t magnitude);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

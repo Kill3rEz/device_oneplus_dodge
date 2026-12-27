@@ -11,5 +11,21 @@ persist.ipe.debug                   u:object_r:exported_system_prop:s0
 oplus.camera.packname               u:object_r:exported_system_prop:s0
 oplus.camera.orms                   u:object_r:exported_system_prop:s0
 
+# Haptics
+persist.sys.haptic_touch_strength   u:object_r:exported_system_prop:s0
+persist.sys.haptic_vib_strength     u:object_r:exported_system_prop:s0
+
+# Kernel manager (DeviceSettings), read by init.kernel_manager.rc
+persist.sys.device_settings.zram_size    u:object_r:exported_system_prop:s0 exact string
+persist.sys.device_settings.zram_algo    u:object_r:exported_system_prop:s0 exact string
+persist.sys.device_settings.tcp_cong     u:object_r:exported_system_prop:s0 exact string
+persist.sys.device_settings.io_sched     u:object_r:exported_system_prop:s0 exact string
+persist.sys.device_settings.read_ahead   u:object_r:exported_system_prop:s0 exact string
+persist.sys.device_settings.swappiness   u:object_r:exported_system_prop:s0 exact string
+persist.sys.device_settings.mglru        u:object_r:exported_system_prop:s0 exact string
+sys.device_settings.zram_apply           u:object_r:exported_system_prop:s0 exact string
+sys.device_settings.post_boot_done       u:object_r:exported_system_prop:s0 exact bool
+sys.device_settings.tweaks_ready         u:object_r:exported_system_prop:s0 exact bool
+
 # Region
 persist.sys.oppo.region             u:object_r:exported_system_prop:s0

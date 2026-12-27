@@ -135,6 +135,9 @@ PRODUCT_COPY_FILES += \
 #   richtap | crisp | gentle | op13crisp (default) | op13gentle
 # op13crisp/op13gentle = dodge stock def/soft from odm/etc/vibrator/9999/{def,soft}.
 # Stock OOS uses def_style; op13gentle is the weaker soft_style.
+# Intensity, neutral by default (DeviceSettings > O-Haptics):
+#   persist.sys.haptic_touch_strength: 800..2400, default 2000
+#   persist.sys.haptic_vib_strength:   700..2400, default 2400
 $(call soong_config_set,qti_vibrator,effect_lib,libqtivibratoreffect.oplus.dodge)
 
 PRODUCT_PACKAGES += \
