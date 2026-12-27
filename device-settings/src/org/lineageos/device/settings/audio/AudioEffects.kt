@@ -9,6 +9,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
+import android.content.pm.PackageManager
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
@@ -19,6 +20,7 @@ import android.os.HandlerThread
 import android.os.IBinder
 import android.os.RemoteException
 import android.os.UserHandle
+import android.provider.Settings
 import android.util.Log
 import com.oplus.audio.effectcenter.IOplusEffectService
 import java.util.concurrent.CountDownLatch
@@ -36,6 +38,8 @@ object AudioEffects {
     private const val KEY_LAST_OTHER_MODE = "last_other_mode"
     private const val KEY_LAST_EFFECT = "last_effect"
     private const val OREALITY_TIMEOUT_S = 2L
+    /** Where AudioEffectCenter keeps its switch, in Settings.System. */
+    private const val OREALITY_SETTING = "system_dolby"
     private const val REAPPLY_DELAY_MS = 500L
     private const val KEY_CALL_BYPASS = "call_bypass"
     private const val COMMUNICATION_RESTORE_DELAY_MS = 8_000L
@@ -79,11 +83,27 @@ object AudioEffects {
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    fun getMode(context: Context): Int = prefs(context).getInt(KEY_MODE, MODE_OFF)
+    /** AudioEffectCenter can be left out of a build, or disabled by the user. */
+    fun isOrealityAvailable(context: Context): Boolean =
+        try {
+            context.packageManager
+                .getApplicationInfo(OREALITY_PACKAGE, PackageManager.ApplicationInfoFlags.of(0))
+                .enabled
+        } catch (e: PackageManager.NameNotFoundException) {
+            false
+        }
+
+    /** [mode], or off when it needs an O-Reality that is not there. */
+    private fun usable(context: Context, mode: Int): Int =
+        if (mode == MODE_OREALITY && !isOrealityAvailable(context)) MODE_OFF else mode
+
+    fun getMode(context: Context): Int =
+        usable(context, prefs(context).getInt(KEY_MODE, MODE_OFF))
 
     fun setMode(context: Context, mode: Int) {
+        if (mode !in MODE_OFF..MODE_DOLBY || usable(context, mode) != mode) return
         val p = prefs(context)
-        val old = p.getInt(KEY_MODE, MODE_OFF)
+        val old = getMode(context)
         val edit = p.edit().putInt(KEY_MODE, mode)
         if (mode == MODE_DOLBY && old != MODE_DOLBY) edit.putInt(KEY_LAST_OTHER_MODE, old)
         edit.apply()
@@ -93,7 +113,7 @@ object AudioEffects {
     /** Toggles Dolby, returning to the previous mode when it is switched off (QS tile). */
     fun toggleDolby(context: Context) {
         if (getMode(context) == MODE_DOLBY) {
-            setMode(context, prefs(context).getInt(KEY_LAST_OTHER_MODE, MODE_OREALITY))
+            setMode(context, usable(context, prefs(context).getInt(KEY_LAST_OTHER_MODE, MODE_OFF)))
         } else {
             setMode(context, MODE_DOLBY)
         }
@@ -106,7 +126,8 @@ object AudioEffects {
             prefs(context).edit().putInt(KEY_LAST_EFFECT, mode).apply()
             setMode(context, MODE_OFF)
         } else {
-            setMode(context, prefs(context).getInt(KEY_LAST_EFFECT, MODE_DOLBY))
+            val last = usable(context, prefs(context).getInt(KEY_LAST_EFFECT, MODE_DOLBY))
+            setMode(context, if (last == MODE_OFF) MODE_DOLBY else last)
         }
     }
 
@@ -295,11 +316,22 @@ object AudioEffects {
     }
 
     private fun adoptInitialMode(app: Context) {
+        if (hadLunarisDolbyTile(app)) {
+            setMode(app, MODE_DOLBY)
+            return
+        }
+        // Never written means AudioEffectCenter's own default, which is on, not a user choice
+        if (Settings.System.getString(app.contentResolver, OREALITY_SETTING) == null) {
+            setMode(app, MODE_OFF)
+            return
+        }
         withOreality(app) { service ->
             val enabled = service?.let {
                 try {
                     it.enabled
                 } catch (e: RemoteException) {
+                    false
+                } catch (e: RuntimeException) {
                     false
                 }
             } ?: false
@@ -308,6 +340,14 @@ object AudioEffects {
                 .apply()
         }
     }
+
+    /**
+     * LunarisDolby ran Dolby before this app and its settings went away with it. Its tile, which
+     * stays in the Quick Settings list, is the only sign left that the user had Dolby in use.
+     */
+    private fun hadLunarisDolbyTile(app: Context): Boolean =
+        Settings.Secure.getString(app.contentResolver, Settings.Secure.QS_TILES)
+            ?.contains("(org.lunaris.dolby/") == true
 
     /** With [force], toggle a stale off on and off so AudioEffectCenter really disables AudioX. */
     private fun setOrealityEnabled(app: Context, enabled: Boolean, force: Boolean = false) {
@@ -328,12 +368,30 @@ object AudioEffects {
         }
     }
 
-    /** Binds AudioEffectCenter for one call; [block] gets null when it is not installed. */
+    /** Binds AudioEffectCenter for one call; [block] gets null when it cannot be reached. */
     private fun withOreality(app: Context, block: (IOplusEffectService?) -> Unit) {
+        if (!isOrealityAvailable(app)) {
+            block(null)
+            return
+        }
         val connection = object : ServiceConnection {
             override fun onServiceConnected(name: ComponentName, binder: IBinder) {
+                finish(IOplusEffectService.Stub.asInterface(binder))
+            }
+
+            override fun onNullBinding(name: ComponentName) = finish(null)
+
+            override fun onBindingDied(name: ComponentName) = finish(null)
+
+            override fun onServiceDisconnected(name: ComponentName) {}
+
+            private var finished = false
+
+            private fun finish(service: IOplusEffectService?) {
                 handler.post {
-                    block(IOplusEffectService.Stub.asInterface(binder))
+                    if (finished) return@post
+                    finished = true
+                    block(service)
                     try {
                         app.unbindService(this)
                     } catch (e: IllegalArgumentException) {
@@ -341,8 +399,6 @@ object AudioEffects {
                     }
                 }
             }
-
-            override fun onServiceDisconnected(name: ComponentName) {}
         }
         val intent = Intent(OREALITY_ACTION).setPackage(OREALITY_PACKAGE)
         val bound = try {

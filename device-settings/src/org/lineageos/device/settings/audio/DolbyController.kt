@@ -93,40 +93,50 @@ class DolbyController private constructor(context: Context) {
         if (active == communicationBypass) return
         communicationBypass = active
         Log.d(TAG, "Communication bypass active: $active")
-        withEffect(Unit) { it.dsOn = isEnabled() && !active }
+        // Do not load the engine for a call while Dolby is off.
+        if (isEnabled()) withEffect(Unit) { it.dsOn = !active }
     }
 
     /** Plays [profile] instead of the user's own one until cleared (per-app profiles). */
     fun setProfileOverride(profile: Int?) {
         if (profile == profileOverride) return
         profileOverride = profile
+        // [setEnabled] pushes the profile when Dolby is turned on.
+        if (!isEnabled()) return
         withEffect(Unit) {
             val active = getProfile()
-            it.profile = active
+            push("profile $active") { it.profile = active }
             applyProfile(it, active)
+        }
+    }
+
+    /** A value the engine refuses must not keep the ones after it from being applied. */
+    private inline fun push(what: String, block: () -> Unit) {
+        try {
+            block()
+        } catch (ex: RuntimeException) {
+            Log.w(TAG, "Dolby refused $what", ex)
         }
     }
 
     private fun restore(e: DolbyAudioEffect) {
         val profile = getProfile()
-        try {
-            e.profile = profile
-            applyProfile(e, profile)
-            applyOptimizer(e)
-            e.dsOn = prefs.getBoolean(KEY_ENABLED, false) && !communicationBypass
-        } catch (ex: RuntimeException) {
-            Log.e(TAG, "Failed to restore Dolby state", ex)
-        }
+        push("profile $profile") { e.profile = profile }
+        applyProfile(e, profile)
+        applyOptimizer(e)
+        push("on/off state") { e.dsOn = isEnabled() && !communicationBypass }
     }
 
     /** Pushes the settings the user changed in [profile]; the others keep the tuning's values. */
     private fun applyProfile(e: DolbyAudioEffect, profile: Int) {
         val p = profilePrefs(profile)
         fun int(key: String, param: DsParam) {
-            if (p.contains(key)) e.setDapParameter(param, p.getInt(key, 0), profile)
+            if (p.contains(key)) push("$param") { e.setDapParameter(param, p.getInt(key, 0), profile) }
         }
         fun bool(key: String, param: DsParam) {
-            if (p.contains(key)) e.setDapParameter(param, p.getBoolean(key, false), profile)
+            if (p.contains(key)) {
+                push("$param") { e.setDapParameter(param, p.getBoolean(key, false), profile) }
+            }
         }
         int(KEY_IEQ, DsParam.IEQ_PRESET)
         bool(KEY_HP_VIRT, DsParam.HEADPHONE_VIRTUALIZER)
@@ -141,7 +151,9 @@ class DolbyController private constructor(context: Context) {
         int(KEY_REVERB, DsParam.REVERB_SUPPRESSION_AMOUNT)
         int(KEY_LEVELER_AMOUNT, DsParam.VOLUME_LEVELER_AMOUNT)
         if (GEQ_KEYS.any { p.contains(it) }) {
-            e.setDapParameter(DsParam.GEQ_BAND_GAINS, engineGeq(profile), profile)
+            push("equalizer") {
+                e.setDapParameter(DsParam.GEQ_BAND_GAINS, engineGeq(profile), profile)
+            }
         }
     }
 
@@ -180,17 +192,19 @@ class DolbyController private constructor(context: Context) {
 
     fun setEnabled(on: Boolean) {
         prefs.edit().putBoolean(KEY_ENABLED, on).apply()
-        withEffect(Unit) { it.dsOn = on && !communicationBypass }
+        withEffect(Unit) { restore(it) }
     }
 
     /** The profile playing: an app's profile while one applies, else the user's own. */
-    fun getProfile(): Int = profileOverride ?: prefs.getInt(KEY_PROFILE, 0)
+    fun getProfile(): Int =
+        (profileOverride ?: prefs.getInt(KEY_PROFILE, 0)).takeIf { DolbyTuning.hasProfile(it) } ?: 0
 
     fun setProfile(profile: Int) {
+        if (!DolbyTuning.hasProfile(profile)) return
         prefs.edit().putInt(KEY_PROFILE, profile).apply()
         profileOverride = null
         withEffect(Unit) {
-            it.profile = profile
+            push("profile $profile") { it.profile = profile }
             applyProfile(it, profile)
         }
     }
@@ -498,6 +512,8 @@ class DolbyController private constructor(context: Context) {
         private const val TREBLE_GAIN_MULTIPLIER = 1.5f
 
         const val GEQ_LIMIT = 150
+        /** The engine clamps reverb suppression to 9; the other amounts go higher. */
+        val REVERB_RANGE = 0..9
         private const val BASS_GAIN_MULTIPLIER = 1.4f
 
         /** Per-band weights of the bass boost: balanced, sub boost and punch. */

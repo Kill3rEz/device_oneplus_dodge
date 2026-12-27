@@ -12,6 +12,7 @@ import android.media.AudioManager
 import android.util.Log
 import android.util.Xml
 import java.io.File
+import org.lineageos.device.settings.R
 import org.xmlpull.v1.XmlPullParser
 
 /** Per-profile defaults of the device's Dolby tuning, for settings the user never changed. */
@@ -24,6 +25,18 @@ object DolbyTuning {
 
     /** profile id -> endpoint id -> tag -> value; profile-wide values under [PROFILE_WIDE]. */
     private val defaults: Map<String, Map<String, Map<String, String>>> by lazy { load() }
+
+    /** Whether the tuning has [profile]; the DMS refuses the ones it does not have. */
+    fun hasProfile(profile: Int): Boolean =
+        defaults.isEmpty() || defaults.containsKey(profile.toString())
+
+    /** The profiles to offer, as (id, label). */
+    fun profiles(context: Context): List<Pair<Int, String>> {
+        val names = context.resources.getStringArray(R.array.dolby_profile_entries)
+        return context.resources.getStringArray(R.array.dolby_profile_values)
+            .map { it.toInt() }.zip(names)
+            .filter { (id, _) -> hasProfile(id) }
+    }
 
     fun get(profile: Int, endpoint: Endpoint, tag: String): String? =
         defaults[profile.toString()]?.get(endpoint.id)?.get(tag)

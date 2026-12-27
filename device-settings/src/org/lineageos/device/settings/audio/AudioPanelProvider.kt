@@ -64,11 +64,15 @@ class AudioPanelProvider : ContentProvider() {
         val sections = arrayListOf(
             section(
                 SECTION_ENGINE, null, mode,
-                listOf(
+                listOfNotNull(
                     item(AudioEffects.MODE_OFF, context.getString(R.string.audio_effects_mode_off),
                         icon(Icons.Rounded.Block)),
-                    item(AudioEffects.MODE_OREALITY, context.getString(R.string.oreality_title),
-                        Icon.createWithResource(context, R.drawable.ic_oreality)),
+                    if (AudioEffects.isOrealityAvailable(context)) {
+                        item(AudioEffects.MODE_OREALITY, context.getString(R.string.oreality_title),
+                            Icon.createWithResource(context, R.drawable.ic_oreality))
+                    } else {
+                        null
+                    },
                     item(AudioEffects.MODE_DOLBY, context.getString(R.string.dolby_title),
                         Icon.createWithResource(context, R.drawable.ic_dolby_qs)),
                 ),
@@ -86,7 +90,7 @@ class AudioPanelProvider : ContentProvider() {
             AudioEffects.MODE_DOLBY -> sections += section(
                 SECTION_DOLBY, context.getString(R.string.dolby_profile_title),
                 DolbyController.get(context).getProfile(),
-                options(context, R.array.dolby_profile_entries, R.array.dolby_profile_values)
+                DolbyTuning.profiles(context)
                     .map { (v, label) -> item(v, label, icon(AudioIcons.dolbyProfile(v))) },
             )
         }

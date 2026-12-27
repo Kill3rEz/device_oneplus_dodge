@@ -17,6 +17,8 @@ import kotlin.concurrent.thread
 /** Dolby state as AudioFlinger reports it. */
 object DolbyStatus {
     private const val TAG = "DolbyStatus"
+    /** init state of vendor.dolby.hardware.dms@2.0-service. */
+    private const val DMS_STATE_PROP = "init.svc.dms-hal-2-0"
 
     /** An AudioFlinger playback thread that is out of standby. */
     data class Output(
@@ -38,6 +40,9 @@ object DolbyStatus {
         val bypassed get() = playing.filter { !it.dap }
     }
 
+    /** Empty when the policy keeps the vendor property from this app; asked for only once. */
+    private val version: String by lazy { SystemProperties.get("ro.vendor.dolby.dax.version") }
+
     fun read(context: Context): Snapshot {
         val am = context.getSystemService(AudioManager::class.java)
         val uids = am.activePlaybackConfigurations
@@ -45,8 +50,8 @@ object DolbyStatus {
             .map { it.clientUid }
             .distinct()
         return Snapshot(
-            version = SystemProperties.get("ro.vendor.dolby.dax.version"),
-            dmsRunning = SystemProperties.get("init.svc.dms-hal") == "running",
+            version = version,
+            dmsRunning = SystemProperties.get(DMS_STATE_PROP) == "running",
             effect = DolbyController.get(context).effectState(),
             outputs = parse(dumpAudioFlinger()),
             playingUids = uids,

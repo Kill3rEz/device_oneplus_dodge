@@ -29,6 +29,7 @@ object AutoEqApply {
         }
         val gains = dolby.toEngineBands(bands, mode)
         val name = context.getString(R.string.dolby_autoeq_preset_name, profile.name)
+            .take(DolbyPresets.MAX_NAME)
         DolbyPresets(context).save(name, gains, mode)
         dolby.setGeq(gains)
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
@@ -44,7 +45,7 @@ object AutoEqApply {
             if (parts.size == 2) {
                 val hz = parts[0].toIntOrNull()
                 val db = parts[1].toFloatOrNull()
-                if (hz != null && db != null) map[hz] = (db * 10).toInt()
+                if (hz != null && db != null) map[hz] = (db * 10).toInt().coerceIn(-1000, 1000)
             }
         }
         return map

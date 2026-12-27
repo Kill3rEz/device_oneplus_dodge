@@ -56,12 +56,20 @@ fun AudioEffectsScreen(
 ) {
     val context = LocalContext.current
     var mode by remember { mutableIntStateOf(AudioEffects.getMode(context)) }
-    OnResume { mode = AudioEffects.getMode(context) }
-    val modeTiles = listOf(
+    var orealityAvailable by remember { mutableStateOf(AudioEffects.isOrealityAvailable(context)) }
+    OnResume {
+        orealityAvailable = AudioEffects.isOrealityAvailable(context)
+        mode = AudioEffects.getMode(context)
+    }
+    val modeTiles = listOfNotNull(
         Tile(AudioEffects.MODE_OFF, stringResource(R.string.audio_effects_mode_off),
             rememberVectorPainter(Icons.Rounded.Block)),
-        Tile(AudioEffects.MODE_OREALITY, stringResource(R.string.audio_effects_mode_oreality),
-            painterResource(R.drawable.ic_oreality)),
+        if (orealityAvailable) {
+            Tile(AudioEffects.MODE_OREALITY, stringResource(R.string.audio_effects_mode_oreality),
+                painterResource(R.drawable.ic_oreality))
+        } else {
+            null
+        },
         Tile(AudioEffects.MODE_DOLBY, stringResource(R.string.audio_effects_mode_dolby),
             painterResource(R.drawable.ic_dolby_qs)),
     )
@@ -209,14 +217,18 @@ private fun ColumnScope.OrealityControls() {
             }
         }
         val intent = Intent(AudioEffects.OREALITY_ACTION).setPackage(AudioEffects.OREALITY_PACKAGE)
-        val bound = try {
+        try {
             context.bindService(intent, connection, Context.BIND_AUTO_CREATE)
-        } catch (e: SecurityException) {
+        } catch (e: RuntimeException) {
             Log.e(TAG, "Cannot bind to AudioEffectCenter", e)
-            false
         }
         onDispose {
-            if (bound) context.unbindService(connection)
+            // A bind that returned false still has to be undone.
+            try {
+                context.unbindService(connection)
+            } catch (e: IllegalArgumentException) {
+                // never bound
+            }
             service = null
         }
     }

@@ -39,7 +39,11 @@ class DolbyTileService : TileService() {
         // the sound goes, so the tile tells what Dolby is doing without opening its page.
         val effect =
             when (mode) {
-                AudioEffects.MODE_DOLBY -> profileName(DolbyController.get(this).getProfile())
+                AudioEffects.MODE_DOLBY -> {
+                    val profile = DolbyController.get(this).getProfile()
+                    DolbyTuning.profiles(this).firstOrNull { it.first == profile }?.second
+                        ?: getString(R.string.dolby_title)
+                }
                 AudioEffects.MODE_OREALITY -> getString(R.string.oreality_title)
                 else -> null
             }
@@ -51,13 +55,6 @@ class DolbyTileService : TileService() {
             }
         tile.stateDescription = tile.subtitle
         tile.updateTile()
-    }
-
-    private fun profileName(profile: Int): String? {
-        val values = resources.getStringArray(R.array.dolby_profile_values)
-        val names = resources.getStringArray(R.array.dolby_profile_entries)
-        val index = values.indexOf(profile.toString())
-        return names.getOrNull(index)
     }
 
     private fun outputName(): String? {

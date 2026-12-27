@@ -98,7 +98,13 @@ class AppProfiles(context: Context, private val handler: Handler) {
 
     private fun foregroundPackage(): String? {
         val now = System.currentTimeMillis()
-        val events = usage.queryEvents(now - CHECK_INTERVAL - 1000, now)
+        val events: UsageEvents? = try {
+            usage.queryEvents(now - CHECK_INTERVAL - 1000, now)
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "Cannot read the foreground app", e)
+            null
+        }
+        if (events == null) return null
         val event = UsageEvents.Event()
         var last: String? = null
         while (events.hasNextEvent()) {

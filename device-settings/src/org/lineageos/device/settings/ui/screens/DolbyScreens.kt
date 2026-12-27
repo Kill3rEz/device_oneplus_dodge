@@ -16,23 +16,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Balance
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Headphones
 import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.Movie
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.Nightlight
-import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Speaker
-import androidx.compose.material.icons.rounded.SportsEsports
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Waves
-import androidx.compose.material.icons.rounded.Weekend
-import androidx.compose.material.icons.rounded.Work
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -52,9 +43,10 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.android.axion.compose.preferences.ClickablePreference
 import com.android.axion.compose.preferences.PreferenceGroup
 import com.android.axion.compose.preferences.SwitchPreference
@@ -73,6 +65,7 @@ import org.lineageos.device.settings.audio.DolbyStatus
 import org.lineageos.device.settings.audio.DolbyTuning
 import org.lineageos.device.settings.audio.autoeq.AutoEqApply
 import org.lineageos.device.settings.audio.autoeq.AutoEqRepository
+import org.lineageos.device.settings.audio.autoeq.AutoEqSearch
 import org.lineageos.device.settings.audio.autoeq.IndexEntry
 import org.lineageos.device.settings.ui.AppIcon
 import org.lineageos.device.settings.ui.OnResume
@@ -92,13 +85,10 @@ import org.lineageos.device.settings.ui.picker.RadioChoiceDialog
 private fun vector(icon: ImageVector): Painter = rememberVectorPainter(icon)
 
 @Composable
-private fun profileTiles(context: Context): List<Tile<Int>> {
-    val names = context.resources.getStringArray(R.array.dolby_profile_entries)
-    val values = context.resources.getStringArray(R.array.dolby_profile_values).map { it.toInt() }
-    return values.mapIndexed { i, v ->
-        Tile(v, names[i], vector(AudioIcons.dolbyProfile(v)))
+private fun profileTiles(context: Context): List<Tile<Int>> =
+    DolbyTuning.profiles(context).map { (v, label) ->
+        Tile(v, label, vector(AudioIcons.dolbyProfile(v)))
     }
-}
 
 /** Built-in curves first, then the user's, as (key, label, 20 engine gains). */
 private fun allPresets(context: Context): List<Triple<String, String, IntArray>> {
@@ -127,10 +117,14 @@ fun ColumnScope.DolbyControls(
     var status by remember { mutableStateOf<DolbyStatus.Snapshot?>(null) }
     var spatial by remember { mutableStateOf<SpatialAudio.State?>(null) }
     OnResume { revision++ }
-    LaunchedEffect(Unit) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle) {
         while (true) {
-            status = withContext(Dispatchers.IO) { DolbyStatus.read(context) }
-            spatial = withContext(Dispatchers.IO) { SpatialAudio.state(context) }
+            // The process is persistent: a page left in the background must not keep polling.
+            if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) {
+                status = withContext(Dispatchers.IO) { DolbyStatus.read(context) }
+                spatial = withContext(Dispatchers.IO) { SpatialAudio.state(context) }
+            }
             delay(1000)
         }
     }
@@ -239,7 +233,7 @@ fun ColumnScope.DolbyControls(
                 )
             }
         }
-        if (onBluetooth) {
+        if (onBluetooth && DolbyTuning.earbudTunings.isNotEmpty()) {
             item {
                 ClickablePreference(
                     title = stringResource(R.string.dolby_earbud_title),
@@ -434,7 +428,7 @@ private fun DolbySound(dolby: DolbyController, onHeadphones: Boolean, onChanged:
                 title = stringResource(R.string.dolby_reverb_title),
                 summary = stringResource(R.string.dolby_reverb_summary),
                 value = reverb,
-                range = 0..16,
+                range = DolbyController.REVERB_RANGE,
                 format = { if (it == 0) context.getString(R.string.dolby_level_off) else "$it" },
                 onValueChange = {
                     reverb = it
@@ -798,7 +792,7 @@ fun DolbyEqualizerScreen(contentPadding: PaddingValues) {
             text = {
                 OutlinedTextField(
                     value = name,
-                    onValueChange = { name = it },
+                    onValueChange = { name = it.take(DolbyPresets.MAX_NAME) },
                     singleLine = true,
                     label = { Text(stringResource(R.string.dolby_presets_name)) },
                 )
@@ -849,74 +843,108 @@ fun DolbyAutoEqScreen(contentPadding: PaddingValues) {
     val context = LocalContext.current
     val repository = remember { AutoEqRepository(context) }
     val scope = rememberCoroutineScope()
-    var loaded by remember { mutableStateOf(false) }
+    // Null until the stored list is read. Nothing is downloaded before the user asks for it.
+    var index by remember { mutableStateOf<List<IndexEntry>?>(null) }
+    var downloading by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var applying by remember { mutableStateOf<String?>(null) }
     var applied by remember { mutableStateOf(AutoEqApply.lastAppliedId(context)) }
-    LaunchedEffect(Unit) {
-        runCatching { repository.initialize() }
-        loaded = true
-    }
-    val results: List<IndexEntry> = remember(loaded, query) {
-        if (loaded) repository.search(query).take(MAX_RESULTS) else emptyList()
+    LaunchedEffect(Unit) { index = repository.cachedIndex() }
+    val matches = remember(index, query) { AutoEqSearch.search(query, index.orEmpty()) }
+
+    fun download() {
+        val current = index.orEmpty()
+        downloading = true
+        scope.launch {
+            val fresh = repository.refreshIndex(current)
+            if (fresh != null) index = fresh
+            downloading = false
+            val message = when {
+                fresh == null -> R.string.dolby_autoeq_download_failed
+                fresh === current -> R.string.dolby_autoeq_up_to_date
+                else -> return@launch
+            }
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        }
     }
 
     SettingsScroll(contentPadding) {
-        OutlinedTextField(
-            value = query,
-            onValueChange = { query = it },
-            singleLine = true,
-            placeholder = { Text(stringResource(R.string.dolby_autoeq_search_hint)) },
-            modifier = Modifier.fillMaxWidth(),
-        )
-        PreferenceGroup(
-            title = if (loaded) {
-                stringResource(R.string.dolby_autoeq_results_count, repository.search(query).size)
-            } else {
-                stringResource(R.string.dolby_autoeq_loading)
-            },
-        ) {
-            if (loaded && results.isEmpty()) {
-                item {
-                    ClickablePreference(
-                        title = stringResource(R.string.dolby_autoeq_no_results),
-                        enabled = false,
-                        onClick = {},
-                    )
+        if (!index.isNullOrEmpty()) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                singleLine = true,
+                placeholder = { Text(stringResource(R.string.dolby_autoeq_search_hint)) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            PreferenceGroup(
+                title = stringResource(R.string.dolby_autoeq_results_count, matches.size),
+            ) {
+                if (matches.isEmpty()) {
+                    item {
+                        ClickablePreference(
+                            title = stringResource(R.string.dolby_autoeq_no_results),
+                            enabled = false,
+                            onClick = {},
+                        )
+                    }
+                }
+                matches.take(MAX_RESULTS).forEach { entry ->
+                    item {
+                        ClickablePreference(
+                            title = entry.name,
+                            summary = when (entry.id) {
+                                applying -> stringResource(R.string.dolby_autoeq_applying)
+                                applied -> stringResource(R.string.dolby_autoeq_currently_applied)
+                                else -> "${entry.source} · ${entry.measurementRig}"
+                            },
+                            enabled = applying == null,
+                            onClick = {
+                                applying = entry.id
+                                scope.launch {
+                                    val profile = repository.getProfile(entry.id)
+                                    val ok = profile != null &&
+                                        withContext(Dispatchers.IO) { AutoEqApply.apply(context, entry.id, profile) }
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(
+                                            if (ok) R.string.dolby_autoeq_applied else R.string.dolby_autoeq_failed,
+                                            entry.name,
+                                        ),
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                    if (ok) applied = entry.id
+                                    applying = null
+                                }
+                            },
+                        )
+                    }
                 }
             }
-            results.forEach { entry ->
-                item {
-                    ClickablePreference(
-                        title = entry.name,
-                        summary = when (entry.id) {
-                            applied -> stringResource(R.string.dolby_autoeq_currently_applied)
-                            applying -> stringResource(R.string.dolby_autoeq_loading)
-                            else -> "${entry.source} · ${entry.measurementRig}"
-                        },
-                        enabled = applying == null,
-                        onClick = {
-                            applying = entry.id
-                            scope.launch {
-                                val profile = withContext(Dispatchers.IO) {
-                                    runCatching { repository.getProfile(entry.id) }.getOrNull()
-                                }
-                                val ok = profile != null &&
-                                    withContext(Dispatchers.IO) { AutoEqApply.apply(context, entry.id, profile) }
-                                Toast.makeText(
-                                    context,
-                                    context.getString(
-                                        if (ok) R.string.dolby_autoeq_applied else R.string.dolby_autoeq_failed,
-                                        entry.name,
-                                    ),
-                                    Toast.LENGTH_SHORT,
-                                ).show()
-                                if (ok) applied = entry.id
-                                applying = null
-                            }
-                        },
-                    )
-                }
+        }
+        PreferenceGroup {
+            item {
+                ClickablePreference(
+                    title = stringResource(
+                        if (index.isNullOrEmpty()) {
+                            R.string.dolby_autoeq_download_title
+                        } else {
+                            R.string.dolby_autoeq_update_title
+                        }
+                    ),
+                    summary = stringResource(
+                        if (downloading) R.string.dolby_autoeq_loading else R.string.dolby_autoeq_download_summary
+                    ),
+                    enabled = index != null && !downloading,
+                    onClick = { download() },
+                )
+            }
+            item {
+                ClickablePreference(
+                    title = stringResource(R.string.dolby_autoeq_source_title),
+                    summary = stringResource(R.string.dolby_autoeq_source_summary),
+                    onClick = {},
+                )
             }
         }
     }

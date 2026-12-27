@@ -6,6 +6,7 @@
 package org.lineageos.device.settings.audio.autoeq
 
 import org.json.JSONArray
+import org.json.JSONException
 import org.json.JSONObject
 
 data class AutoEqMetadata(
@@ -102,7 +103,12 @@ data class AutoEqIndex(
             val profilesArray = obj.getJSONArray("profiles")
             val profiles = mutableListOf<IndexEntry>()
             for (i in 0 until profilesArray.length()) {
-                profiles.add(IndexEntry.fromJson(profilesArray.getJSONObject(i)))
+                val entry = try {
+                    IndexEntry.fromJson(profilesArray.getJSONObject(i))
+                } catch (e: JSONException) {
+                    continue
+                }
+                if (AutoEqConfig.isValidId(entry.id)) profiles.add(entry)
             }
             return AutoEqIndex(
                 version = obj.getInt("version"),

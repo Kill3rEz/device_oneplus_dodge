@@ -15,7 +15,7 @@ import android.os.SystemProperties
 import android.provider.Settings
 import android.util.Log
 
-/** Android spatial audio (the Dolby spatializer) for the headphones media plays to. */
+/** Android spatial audio (the OnePlus spatializer) for the headphones media plays to. */
 object SpatialAudio {
 
     private const val TAG = "SpatialAudio"

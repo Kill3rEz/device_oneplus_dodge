@@ -26,6 +26,7 @@ class DolbyAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
         BASS_ENHANCER_ENABLE(111),
         STEREO_WIDENING_AMOUNT(113),
         // Found by probing the DMS on dodge (DAP log): 107 iea, 109 ded, 115 rvsa, 116 dvla.
+        // The engine clamps them to 0..16, 0..16, 0..9 and 0..10.
         IEQ_AMOUNT(107),
         DIALOGUE_ENHANCER_DUCKING(109),
         REVERB_SUPPRESSION_AMOUNT(115),
@@ -40,6 +41,8 @@ class DolbyAudioEffect(priority: Int, audioSession: Int) : AudioEffect(
             }
             setBypass(!value)
             setIntParam(EFFECT_PARAM_ENABLE, if (value) 1 else 0)
+            // An enabled effect on the output mix blocks compress offload, even when bypassed
+            if (!value && enabled) checkStatus(setEnabled(false))
         }
 
     var profile: Int

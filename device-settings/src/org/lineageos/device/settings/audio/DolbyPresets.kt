@@ -65,9 +65,14 @@ class DolbyPresets(private val context: Context) {
                 "Band count mismatch: expected ${mode.bands}, got ${array.length()}"
             )
         }
-        val bands = IntArray(mode.bands) { array.getJSONObject(it).getInt("gain") }
+        val bands = IntArray(mode.bands) {
+            array.getJSONObject(it).getInt("gain")
+                .coerceIn(-DolbyController.GEQ_LIMIT, DolbyController.GEQ_LIMIT)
+        }
         val engine = DolbyController.get(context).toEngineBands(bands, mode)
-        return Preset(json.getString("name"), engine, mode)
+        val name = json.getString("name").trim().take(MAX_NAME)
+        if (name.isEmpty()) throw IllegalArgumentException("Preset without a name")
+        return Preset(name, engine, mode)
     }
 
     /** One preset, or every preset of a multi-preset file. */
@@ -75,6 +80,7 @@ class DolbyPresets(private val context: Context) {
         val json = JSONObject(text)
         if (!json.has("presets")) return listOf(fromJson(json))
         val array = json.getJSONArray("presets")
+        if (array.length() > MAX_PRESETS) throw IllegalArgumentException("Too many presets")
         return List(array.length()) { fromJson(array.getJSONObject(it)) }
     }
 
@@ -96,9 +102,10 @@ class DolbyPresets(private val context: Context) {
     }
 
     fun import(uri: Uri): List<Preset> {
-        val text = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+        val bytes = context.contentResolver.openInputStream(uri)?.use { it.readNBytes(MAX_FILE + 1) }
             ?: throw IOException("Cannot open $uri")
-        return parse(text).onEach { save(it.name, it.gains, it.mode) }
+        if (bytes.size > MAX_FILE) throw IOException("Not a preset file: too large")
+        return parse(bytes.toString(Charsets.UTF_8)).onEach { save(it.name, it.gains, it.mode) }
     }
 
     fun copyToClipboard(preset: Preset) {
@@ -120,6 +127,10 @@ class DolbyPresets(private val context: Context) {
     companion object {
         private const val PREFS = "dolby_presets"
         private const val FILE_VERSION = 2
+        /** The user can pick any file; this process stays alive, so do not load a huge one. */
+        private const val MAX_FILE = 1024 * 1024
+        private const val MAX_PRESETS = 500
+        const val MAX_NAME = 80
         const val MIME_TYPE = "application/json"
         const val FILE_EXTENSION = ".ldp"
     }
