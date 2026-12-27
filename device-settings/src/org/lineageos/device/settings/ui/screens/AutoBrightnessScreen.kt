@@ -26,7 +26,6 @@ import androidx.compose.material.icons.rounded.Balance
 import androidx.compose.material.icons.rounded.SelfImprovement
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -43,12 +42,16 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.android.axion.compose.preferences.ClickablePreference
 import com.android.axion.compose.preferences.LocalPreferencePosition
 import com.android.axion.compose.preferences.PreferenceGroup
 import com.android.axion.compose.preferences.PreferenceGroupScope
 import com.android.axion.compose.preferences.SwitchPreference
 import com.android.axion.compose.preferences.preferenceShape
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import org.lineageos.device.settings.R
 import org.lineageos.device.settings.brightness.AutoBrightness
@@ -77,10 +80,14 @@ fun AutoBrightnessScreen(contentPadding: PaddingValues) {
     val base = remember { AutoBrightness.defaultCurve(context) }
     val lux = rememberAmbientLux(context)
     var level by remember { mutableFloatStateOf(screenLevel(context)) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            level = screenLevel(context)
-            delay(500)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle) {
+        // The process is persistent: a page left in the background must not keep polling
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                level = screenLevel(context)
+                delay(500)
+            }
         }
     }
     OnResume {
@@ -243,15 +250,13 @@ fun AutoBrightnessScreen(contentPadding: PaddingValues) {
         // ----- Learning -----
         PreferenceGroup(title = stringResource(R.string.ab_learning_title)) {
             item {
-                // config_autoBrightnessShortTermModelTimeout: 300000 ms.
-                val systemDefault =
-                    stringResource(R.string.ab_memory_default_value, minutes(STOCK_MEMORY_MINUTES))
+                val untilScreenOff = stringResource(R.string.ab_memory_screen_off)
                 LevelSlider(
                     title = stringResource(R.string.ab_memory),
                     summary = stringResource(R.string.ab_memory_summary),
                     value = memory,
                     range = AutoBrightness.MEMORY_RANGE,
-                    format = { if (it == 0) systemDefault else minutes(it) },
+                    format = { if (it == 0) untilScreenOff else minutes(it) },
                     onValueChange = {
                         memory = it
                         AutoBrightness.setMemoryMinutes(context, it)
@@ -368,9 +373,11 @@ private fun interpolate(curve: Pair<FloatArray, FloatArray>, lux: Float): Float 
 @Composable
 private fun rememberAmbientLux(context: Context): Float {
     var lux by remember { mutableFloatStateOf(-1f) }
-    DisposableEffect(Unit) {
-        val sm = context.getSystemService(SensorManager::class.java)
-        val sensor = sm?.getDefaultSensor(Sensor.TYPE_LIGHT)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle) {
+        val sm: SensorManager = context.getSystemService(SensorManager::class.java)
+            ?: return@LaunchedEffect
+        val sensor: Sensor = sm.getDefaultSensor(Sensor.TYPE_LIGHT) ?: return@LaunchedEffect
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent) {
                 lux = event.values[0]
@@ -378,8 +385,15 @@ private fun rememberAmbientLux(context: Context): Float {
 
             override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) {}
         }
-        if (sensor != null) sm.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_NORMAL)
-        onDispose { sm?.unregisterListener(listener) }
+        // The page can stay open behind other apps, where the sensor must be released
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            sm.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_NORMAL)
+            try {
+                awaitCancellation()
+            } finally {
+                sm.unregisterListener(listener)
+            }
+        }
     }
     return lux
 }
@@ -406,6 +420,4 @@ private fun seconds(ms: Int): String {
 private fun millis(ms: Int) = "$ms ms"
 private fun luxValue(v: Int) = "$v lx"
 private fun minutes(v: Int) = "$v min"
-
-private const val STOCK_MEMORY_MINUTES = 5
 private fun percentPerSecond(v: Int) = "$v%/s"

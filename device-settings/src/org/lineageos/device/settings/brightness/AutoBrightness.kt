@@ -23,7 +23,11 @@ object AutoBrightness {
     /** Read by com.android.server.display.AutoBrightnessTuning. */
     const val SETTING = "penguin_auto_brightness_tuning"
 
-    /** One tuning value; [scale] converts the slider value. */
+    /**
+     * One tuning value; [scale] converts the slider value. [default] must match what the device
+     * already does (displayconfig.xml, then the framework overlay): it is never written, so the
+     * setting falls back to the device's own value.
+     */
     enum class Tunable(
         val key: String,
         val default: Int,
@@ -31,16 +35,16 @@ object AutoBrightness {
         val scale: Float = 1f,
         val step: Int = 1,
     ) {
-        BRIGHTEN_DEBOUNCE("brighten_debounce", 2500, 0..10000, step = 250),
-        DARKEN_DEBOUNCE("darken_debounce", 4000, 0..15000, step = 250),
+        BRIGHTEN_DEBOUNCE("brighten_debounce", 1000, 0..10000, step = 250),
+        DARKEN_DEBOUNCE("darken_debounce", 2000, 0..15000, step = 250),
         HORIZON_SHORT("horizon_short", 2000, 250..10000, step = 250),
         HORIZON_LONG("horizon_long", 10000, 1000..30000, step = 1000),
         SENSOR_RATE("sensor_rate", 200, 50..1000, step = 50),
         BRIGHTEN_SCALE("brighten_scale", 100, 25..300, 0.01f, step = 5),
         DARKEN_SCALE("darken_scale", 100, 25..200, 0.01f, step = 5),
-        BRIGHTEN_MIN_LUX("brighten_min_lux", 3, 0..30),
-        DARKEN_MIN_LUX("darken_min_lux", 1, 0..20),
-        LEVEL_THRESHOLD("level_threshold", 10, 0..40),
+        BRIGHTEN_MIN_LUX("brighten_min_lux", 0, 0..30),
+        DARKEN_MIN_LUX("darken_min_lux", 0, 0..20),
+        LEVEL_THRESHOLD("level_threshold", 0, 0..40),
         RAMP_INCREASE("ramp_increase", 25, 2..100, 0.01f),
         RAMP_DECREASE("ramp_decrease", 10, 2..100, 0.01f),
         RAMP_INCREASE_MAX("ramp_increase_max", 3000, 250..10000, step = 250),
@@ -51,15 +55,15 @@ object AutoBrightness {
     enum class Response(val values: Map<Tunable, Int>) {
         RELAXED(
             mapOf(
-                Tunable.BRIGHTEN_DEBOUNCE to 4000,
-                Tunable.DARKEN_DEBOUNCE to 8000,
+                Tunable.BRIGHTEN_DEBOUNCE to 3000,
+                Tunable.DARKEN_DEBOUNCE to 6000,
                 Tunable.HORIZON_SHORT to 3000,
                 Tunable.HORIZON_LONG to 15000,
-                Tunable.BRIGHTEN_SCALE to 150,
-                Tunable.DARKEN_SCALE to 120,
-                Tunable.BRIGHTEN_MIN_LUX to 5,
-                Tunable.DARKEN_MIN_LUX to 2,
-                Tunable.LEVEL_THRESHOLD to 15,
+                Tunable.BRIGHTEN_SCALE to 130,
+                Tunable.DARKEN_SCALE to 115,
+                Tunable.BRIGHTEN_MIN_LUX to 3,
+                Tunable.DARKEN_MIN_LUX to 1,
+                Tunable.LEVEL_THRESHOLD to 10,
                 Tunable.RAMP_INCREASE_MAX to 5000,
                 Tunable.RAMP_DECREASE_MAX to 6000,
             )
@@ -67,15 +71,12 @@ object AutoBrightness {
         BALANCED(emptyMap()),
         QUICK(
             mapOf(
-                Tunable.BRIGHTEN_DEBOUNCE to 750,
-                Tunable.DARKEN_DEBOUNCE to 2000,
+                Tunable.BRIGHTEN_DEBOUNCE to 500,
+                Tunable.DARKEN_DEBOUNCE to 1000,
                 Tunable.HORIZON_SHORT to 1000,
                 Tunable.HORIZON_LONG to 5000,
                 Tunable.BRIGHTEN_SCALE to 60,
                 Tunable.DARKEN_SCALE to 70,
-                Tunable.BRIGHTEN_MIN_LUX to 1,
-                Tunable.DARKEN_MIN_LUX to 1,
-                Tunable.LEVEL_THRESHOLD to 5,
                 Tunable.RAMP_INCREASE_MAX to 1500,
                 Tunable.RAMP_DECREASE_MAX to 2500,
             )
@@ -155,7 +156,10 @@ object AutoBrightness {
         Curve(getInt(KEY_DARK, 100), getInt(KEY_INDOOR, 100), getInt(KEY_OUTDOOR, 100))
     }
 
-    /** How long the user's own slider moves are kept, in minutes; 0 keeps the system default. */
+    /**
+     * Minutes the user's own slider moves outlive the screen turning off; 0 keeps the device
+     * default, which forgets them right away.
+     */
     fun memoryMinutes(context: Context): Int = prefs(context).getInt(KEY_MEMORY, 0)
 
     fun setCurve(context: Context, curve: Curve) {

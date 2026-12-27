@@ -9,7 +9,7 @@ import androidx.activity.ComponentActivity
 import org.lineageos.device.settings.ui.DeviceSettingsDest
 import org.lineageos.device.settings.ui.setDeviceSettingsContent
 
-/** Auto-brightness tuning, also listed in Settings > Display. */
+/** The auto-brightness tuning page. */
 class AutoBrightnessActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

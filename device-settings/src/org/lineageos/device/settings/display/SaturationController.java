@@ -7,21 +7,16 @@ package org.lineageos.device.settings.display;
 
 import android.content.ComponentName;
 import android.content.Context;
-import android.content.SharedPreferences;
-import android.os.IBinder;
-import android.os.Parcel;
-import android.os.RemoteException;
-import android.os.ServiceManager;
-import android.os.UserHandle;
+import android.hardware.display.ColorDisplayManager;
 import android.service.quicksettings.TileService;
 import android.util.Log;
 
 import androidx.preference.PreferenceManager;
 
-import org.lineageos.device.settings.Constants;
-
 /**
- * Controls global SurfaceFlinger display saturation boost (0% to 200%, default 100%).
+ * Display saturation (0% to 200%, default 100%). The level belongs to ColorDisplayService, which
+ * keeps it per user and applies it at boot. It is the one behind Color saturation in the display
+ * settings.
  */
 public final class SaturationController {
     private static final String TAG = "SaturationController";
@@ -29,82 +24,57 @@ public final class SaturationController {
     public static final int MAX = 200;
     public static final int DEFAULT = 100;
 
-    // SurfaceFlinger accepts a global factor from 0.0 to 2.0 via this transaction.
-    private static final int SET_SATURATION_BOOST = 1022;
-
     private static final String KEY_LAST_CUSTOM = "display_saturation_last_custom";
     private static final int FALLBACK_CUSTOM = 130;
 
     private SaturationController() {}
 
-    public static boolean isSupported() {
-        return UserHandle.myUserId() == UserHandle.USER_SYSTEM;
+    public static boolean isSupported(Context context) {
+        return ColorDisplayManager.isColorTransformAccelerated(context)
+                && manager(context) != null;
     }
 
-    /** Applies a level transiently (e.g. while dragging) without persisting it. */
-    public static boolean preview(int level) {
-        return apply(clamp(level));
-    }
-
-    /** Toggles between the default level and the last non-default level used. */
-    public static boolean toggle(Context context) {
-        int current = getSaved(context);
-        if (current != DEFAULT) {
-            return set(context, DEFAULT);
-        }
-        int custom = clamp(PreferenceManager.getDefaultSharedPreferences(context)
-                .getInt(KEY_LAST_CUSTOM, FALLBACK_CUSTOM));
-        return set(context, custom == DEFAULT ? FALLBACK_CUSTOM : custom);
-    }
-
-    public static int getSaved(Context context) {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        return clamp(prefs.getInt(Constants.KEY_DISPLAY_SATURATION, DEFAULT));
+    /** The level in use. */
+    public static int get(Context context) {
+        ColorDisplayManager manager = manager(context);
+        return manager == null ? DEFAULT : clamp(manager.getUserSaturationLevel());
     }
 
     public static boolean set(Context context, int level) {
-        int clamped = clamp(level);
-        if (!apply(clamped)) {
+        ColorDisplayManager manager = manager(context);
+        if (manager == null || !manager.setUserSaturationLevel(clamp(level))) {
+            Log.w(TAG, "Cannot set the display saturation");
             return false;
         }
-        SharedPreferences.Editor editor = PreferenceManager.getDefaultSharedPreferences(context)
-                .edit()
-                .putInt(Constants.KEY_DISPLAY_SATURATION, clamped);
-        if (clamped != DEFAULT) {
-            editor.putInt(KEY_LAST_CUSTOM, clamped);
-        }
-        editor.apply();
         requestTileUpdate(context);
         return true;
     }
 
-    public static void restore(Context context) {
-        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(context);
-        if (prefs.contains(Constants.KEY_DISPLAY_SATURATION)) {
-            apply(getSaved(context));
+    /** Toggles between the default level and the last custom one. */
+    public static boolean toggle(Context context) {
+        int current = get(context);
+        if (current != DEFAULT) {
+            rememberCustom(context, current);
+            return set(context, DEFAULT);
         }
+        return set(context, clamp(PreferenceManager.getDefaultSharedPreferences(context)
+                .getInt(KEY_LAST_CUSTOM, FALLBACK_CUSTOM)));
     }
 
-    private static boolean apply(int level) {
-        if (!isSupported() || level < MIN || level > MAX) {
-            return false;
-        }
-        IBinder surfaceFlinger = ServiceManager.getService("SurfaceFlinger");
-        if (surfaceFlinger == null) {
-            Log.w(TAG, "SurfaceFlinger service not available");
-            return false;
-        }
-        Parcel data = Parcel.obtain();
-        try {
-            data.writeInterfaceToken("android.ui.ISurfaceComposer");
-            data.writeFloat(level / 100f);
-            return surfaceFlinger.transact(SET_SATURATION_BOOST, data, null, 0);
-        } catch (RemoteException | SecurityException e) {
-            Log.w(TAG, "Cannot apply display saturation", e);
-            return false;
-        } finally {
-            data.recycle();
-        }
+    /**
+     * Keeps {@code level} for {@link #toggle}. Separate from {@link #set}, which also gets every
+     * step of a slider drag.
+     */
+    public static void rememberCustom(Context context, int level) {
+        if (level == DEFAULT) return;
+        PreferenceManager.getDefaultSharedPreferences(context)
+                .edit()
+                .putInt(KEY_LAST_CUSTOM, level)
+                .apply();
+    }
+
+    private static ColorDisplayManager manager(Context context) {
+        return context.getSystemService(ColorDisplayManager.class);
     }
 
     private static void requestTileUpdate(Context context) {

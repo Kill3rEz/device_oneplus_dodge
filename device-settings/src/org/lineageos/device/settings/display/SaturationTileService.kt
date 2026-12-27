@@ -34,8 +34,8 @@ class SaturationTileService : TileService() {
     }
 
     private fun refreshTile() {
-        val level = SaturationController.getSaved(this)
-        val supported = SaturationController.isSupported()
+        val level = SaturationController.get(this)
+        val supported = SaturationController.isSupported(this)
         mainExecutor.execute {
             val tile = qsTile ?: return@execute
             tile.subtitle = getString(R.string.parts_percent, level)

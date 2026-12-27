@@ -15,8 +15,10 @@ import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Work
 import android.widget.Toast
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
@@ -24,6 +26,9 @@ import androidx.compose.ui.res.stringResource
 import com.android.axion.compose.preferences.ClickablePreference
 import com.android.axion.compose.preferences.PreferenceGroup
 import com.android.axion.compose.preferences.SwitchPreference
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import org.lineageos.device.settings.Constants
 import org.lineageos.device.settings.R
 import org.lineageos.device.settings.display.AodBrightnessController
@@ -46,6 +51,7 @@ import org.lineageos.device.settings.utils.FileUtils
 
 private const val TAG = "DeviceSettings"
 private const val KEY_SHOW_HBM_WARNING = "hbm_warning"
+private const val CUSTOM_SATURATION_DELAY_MS = 500L
 
 @Composable
 fun DisplayScreen(contentPadding: PaddingValues, onOpenAutoBrightness: () -> Unit) {
@@ -67,8 +73,14 @@ fun DisplayScreen(contentPadding: PaddingValues, onOpenAutoBrightness: () -> Uni
     var aodMode by remember { mutableStateOf(aodController.mode) }
     var autoOn by remember { mutableStateOf(isAutoBrightnessOn(context)) }
     var showHbmWarning by remember { mutableStateOf(false) }
-    var saturation by remember { mutableStateOf(SaturationController.getSaved(context)) }
-    val touchSupported = remember { TouchController.isSupported() }
+    var saturation by remember { mutableStateOf(SaturationController.get(context)) }
+    val saturationSupported = remember { SaturationController.isSupported(context) }
+    val highPollingSupported by produceState(false) {
+        value = withContext(Dispatchers.IO) { TouchController.isHighPollingSupported() }
+    }
+    val gloveSupported by produceState(false) {
+        value = withContext(Dispatchers.IO) { TouchController.isGloveSupported() }
+    }
     var highPolling by remember { mutableStateOf(TouchController.isHighPolling(context)) }
     var glove by remember { mutableStateOf(TouchController.isGlove(context)) }
     val pocketSupported = remember {
@@ -91,8 +103,17 @@ fun DisplayScreen(contentPadding: PaddingValues, onOpenAutoBrightness: () -> Uni
         sunlight = prefs.getBoolean(Constants.KEY_SUNLIGHT_BOOST, true)
         aodMode = aodController.mode
         autoOn = isAutoBrightnessOn(context)
-        saturation = SaturationController.getSaved(context)
+        saturation = SaturationController.get(context)
         pocket = isPocketJudgeOn(context)
+    }
+
+    // HBM parks auto brightness while it is on.
+    LaunchedEffect(hbm) { autoOn = isAutoBrightnessOn(context) }
+
+    // Only the level the slider rests at is the custom one, not the steps of a drag.
+    LaunchedEffect(saturation) {
+        delay(CUSTOM_SATURATION_DELAY_MS)
+        SaturationController.rememberCustom(context, saturation)
     }
 
     SettingsScroll(contentPadding) {
@@ -200,7 +221,7 @@ fun DisplayScreen(contentPadding: PaddingValues, onOpenAutoBrightness: () -> Uni
                     interval = 5,
                     defaultValue = SaturationController.DEFAULT,
                     continuousUpdates = true,
-                    enabled = SaturationController.isSupported(),
+                    enabled = saturationSupported,
                     formatValue = { context.getString(R.string.parts_percent, it) },
                     customIcon = { VectorIcon(Icons.Rounded.Palette) },
                     onValueChange = { level ->
@@ -210,29 +231,33 @@ fun DisplayScreen(contentPadding: PaddingValues, onOpenAutoBrightness: () -> Uni
             }
         }
 
-        if (touchSupported) {
+        if (highPollingSupported || gloveSupported) {
             PreferenceGroup(title = stringResource(R.string.touch_category_title)) {
-                item {
-                    SwitchPreference(
-                        title = stringResource(R.string.touch_high_polling_title),
-                        summary = stringResource(R.string.touch_high_polling_summary),
-                        checked = highPolling,
-                        customIcon = { VectorIcon(Icons.Rounded.TouchApp) },
-                        onCheckedChange = { enable ->
-                            if (TouchController.setHighPolling(context, enable)) highPolling = enable else failed()
-                        },
-                    )
+                if (highPollingSupported) {
+                    item {
+                        SwitchPreference(
+                            title = stringResource(R.string.touch_high_polling_title),
+                            summary = stringResource(R.string.touch_high_polling_summary),
+                            checked = highPolling,
+                            customIcon = { VectorIcon(Icons.Rounded.TouchApp) },
+                            onCheckedChange = { enable ->
+                                if (TouchController.setHighPolling(context, enable)) highPolling = enable else failed()
+                            },
+                        )
+                    }
                 }
-                item {
-                    SwitchPreference(
-                        title = stringResource(R.string.touch_glove_title),
-                        summary = stringResource(R.string.touch_glove_summary),
-                        checked = glove,
-                        customIcon = { VectorIcon(Icons.Rounded.BackHand) },
-                        onCheckedChange = { enable ->
-                            if (TouchController.setGlove(context, enable)) glove = enable else failed()
-                        },
-                    )
+                if (gloveSupported) {
+                    item {
+                        SwitchPreference(
+                            title = stringResource(R.string.touch_glove_title),
+                            summary = stringResource(R.string.touch_glove_summary),
+                            checked = glove,
+                            customIcon = { VectorIcon(Icons.Rounded.BackHand) },
+                            onCheckedChange = { enable ->
+                                if (TouchController.setGlove(context, enable)) glove = enable else failed()
+                            },
+                        )
+                    }
                 }
             }
         }

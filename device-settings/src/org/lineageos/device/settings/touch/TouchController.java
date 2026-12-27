@@ -24,6 +24,9 @@ public final class TouchController {
     private static final int GLOVE_MODE_ENABLE_NODE = 192;
     private static final String REPORT_RATE_HIGH = "6";
 
+    /** What the HAL answers for a node the panel handles; the others get -1. */
+    private static final int NODE_SUPPORTED = 1;
+
     public static final String KEY_HIGH_POLLING = "touch_high_polling";
     public static final String KEY_GLOVE = "touch_glove_mode";
 
@@ -33,7 +36,7 @@ public final class TouchController {
         return touch(false);
     }
 
-    /** Never blocks unless asked to: the UI and tiles call this on their threads. */
+    /** Never waits for the HAL to start unless asked to: the UI calls this on its thread. */
     private static IOplusTouch touch(boolean wait) {
         try {
             if (!ServiceManager.isDeclared(SERVICE)) return null;
@@ -47,8 +50,25 @@ public final class TouchController {
         }
     }
 
-    public static boolean isSupported() {
-        return touch() != null;
+    /** Blocking; call off the main thread. */
+    public static boolean isHighPollingSupported() {
+        return supports(REPORT_RATE_NODE);
+    }
+
+    /** Blocking; call off the main thread. */
+    public static boolean isGloveSupported() {
+        return supports(GLOVE_MODE_ENABLE_NODE);
+    }
+
+    private static boolean supports(int node) {
+        IOplusTouch t = touch();
+        if (t == null) return false;
+        try {
+            return t.isTouchNodeSupport(DEFAULT_TP_IC_ID, node) == NODE_SUPPORTED;
+        } catch (Exception e) {
+            Log.w(TAG, "Cannot query touch node " + node, e);
+            return false;
+        }
     }
 
     private static boolean write(int node, String value) {
