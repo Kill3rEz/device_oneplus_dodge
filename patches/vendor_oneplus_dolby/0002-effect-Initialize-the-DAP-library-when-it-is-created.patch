@@ -1,0 +1,36 @@
+From 51794bbaf5f5170895515be033f5e818171f0c45 Mon Sep 17 00:00:00 2001
+From: Kill3rEz <98993017+Kill3rEz@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 01:34:17 +0100
+Subject: [PATCH] effect: Initialize the DAP library when it is created
+
+The adapter configured the library without ever sending EFFECT_CMD_INIT.
+The engine inside stays closed until the tuning changes the virtual bass
+type, which the OnePlus 12 tuning never does, so the first parameter from
+the DMS dereferenced a null handle and took the audio HAL down.
+---
+ effect/DolbyDapEffect.cpp | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/effect/DolbyDapEffect.cpp b/effect/DolbyDapEffect.cpp
+index 43a484a..e922d2b 100644
+--- a/effect/DolbyDapEffect.cpp
++++ b/effect/DolbyDapEffect.cpp
+@@ -260,6 +260,15 @@ DolbyDapContext::DolbyDapContext(int statusDepth, const Parameter::Common& commo
+         return;
+     }
+ 
++    // Opens the DAP library. Without it the engine only opens when the tuning changes the virtual
++    // bass type, and the first parameter from the DMS crashes the audio HAL on a null handle.
++    int reply = 0;
++    uint32_t replySize = sizeof(reply);
++    const int ret = sendCommand(EFFECT_CMD_INIT, 0, nullptr, &replySize, &reply);
++    if (ret != 0 || reply != 0) {
++        LOG(ERROR) << __func__ << " EFFECT_CMD_INIT ret=" << ret << " reply=" << reply;
++    }
++
+     if (applyConfig(common) != RetCode::SUCCESS) {
+         LOG(WARNING) << __func__ << " initial EFFECT_CMD_SET_CONFIG failed";
+     }
+-- 
+2.53.0
+
