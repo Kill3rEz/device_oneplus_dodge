@@ -59,9 +59,10 @@ private fun readBattery(context: Context): BatteryStatus? {
     val intent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return null
     val bm = context.getSystemService(BatteryManager::class.java)
     val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
-    // CURRENT_NOW is in µA; the sign follows the driver, so show the magnitude
-    // and let the status line say whether it is charging.
-    val currentUa = bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW) ?: Int.MIN_VALUE
+    // The charger driver reports CURRENT_NOW in mA, not the µA of the API, and the health HAL
+    // passes it through. The sign follows the driver too, so show the magnitude and let the
+    // status line say whether it is charging.
+    val currentMa = bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW) ?: Int.MIN_VALUE
     val soh = try {
         bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_STATE_OF_HEALTH) ?: Int.MIN_VALUE
     } catch (e: RuntimeException) {
@@ -73,7 +74,7 @@ private fun readBattery(context: Context): BatteryStatus? {
         health = intent.getIntExtra(BatteryManager.EXTRA_HEALTH, BatteryManager.BATTERY_HEALTH_UNKNOWN),
         tempC = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Int.MIN_VALUE) / 10.0,
         voltageMv = intent.getIntExtra(BatteryManager.EXTRA_VOLTAGE, -1),
-        currentMa = if (currentUa == Int.MIN_VALUE) Int.MIN_VALUE else Math.abs(currentUa) / 1000,
+        currentMa = if (currentMa == Int.MIN_VALUE) Int.MIN_VALUE else Math.abs(currentMa),
         cycles = intent.getIntExtra(BatteryManager.EXTRA_CYCLE_COUNT, -1),
         stateOfHealth = soh,
     )
