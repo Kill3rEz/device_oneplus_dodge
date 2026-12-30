@@ -7,6 +7,8 @@ package org.lineageos.device.settings.audio
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.Handler
+import android.os.HandlerThread
 import android.util.Log
 import org.lineageos.device.settings.R
 import org.lineageos.device.settings.audio.DolbyAudioEffect.DsParam
@@ -17,6 +19,8 @@ class DolbyController private constructor(context: Context) {
     private val appContext = context.applicationContext
     private val prefs = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private var effect: DolbyAudioEffect? = null
+    /** Engine calls block while the audio service restarts, so the page leaves them to this one. */
+    private val engine = Handler(HandlerThread("DolbyEngine").apply { start() }.looper)
 
     val available: Boolean
         get() = effect() != null
@@ -83,6 +87,21 @@ class DolbyController private constructor(context: Context) {
             }
         }
 
+    /**
+     * Runs [block] on the engine thread. The settings are already stored by then, so [key] lets a
+     * newer request replace the same one still waiting.
+     */
+    private fun onEngine(key: String, block: (DolbyAudioEffect) -> Unit) {
+        engine.removeCallbacksAndEqualMessages(key)
+        engine.postDelayed({ withEffect(Unit, block) }, key, 0)
+    }
+
+    /** Like [onEngine], but only while Dolby is on: [restore] pushes everything when it starts. */
+    private fun whileEnabled(key: String, block: (DolbyAudioEffect) -> Unit) {
+        engine.removeCallbacksAndEqualMessages(key)
+        engine.postDelayed({ if (isEnabled()) withEffect(Unit, block) }, key, 0)
+    }
+
     @Volatile private var profileOverride: Int? = null
 
     /** Dolby is bypassed during calls without changing the stored on/off state. */
@@ -101,13 +120,13 @@ class DolbyController private constructor(context: Context) {
     fun setProfileOverride(profile: Int?) {
         if (profile == profileOverride) return
         profileOverride = profile
-        // [setEnabled] pushes the profile when Dolby is turned on.
-        if (!isEnabled()) return
-        withEffect(Unit) {
-            val active = getProfile()
-            push("profile $active") { it.profile = active }
-            applyProfile(it, active)
-        }
+        pushProfile()
+    }
+
+    private fun pushProfile() = whileEnabled("profile") {
+        val active = getProfile()
+        push("profile $active") { it.profile = active }
+        applyProfile(it, active)
     }
 
     /** A value the engine refuses must not keep the ones after it from being applied. */
@@ -185,7 +204,9 @@ class DolbyController private constructor(context: Context) {
     }
 
     private fun pushGeq(profile: Int) {
-        withEffect(Unit) { it.setDapParameter(DsParam.GEQ_BAND_GAINS, engineGeq(profile), profile) }
+        whileEnabled("equalizer $profile") {
+            it.setDapParameter(DsParam.GEQ_BAND_GAINS, engineGeq(profile), profile)
+        }
     }
 
     fun isEnabled(): Boolean = prefs.getBoolean(KEY_ENABLED, false)
@@ -203,22 +224,19 @@ class DolbyController private constructor(context: Context) {
         if (!DolbyTuning.hasProfile(profile)) return
         prefs.edit().putInt(KEY_PROFILE, profile).apply()
         profileOverride = null
-        withEffect(Unit) {
-            push("profile $profile") { it.profile = profile }
-            applyProfile(it, profile)
-        }
+        pushProfile()
     }
 
     private fun setParam(key: String, param: DsParam, value: Int) {
         val profile = getProfile()
         profilePrefs(profile).edit().putInt(key, value).apply()
-        withEffect(Unit) { it.setDapParameter(param, value, profile) }
+        whileEnabled("$param $profile") { it.setDapParameter(param, value, profile) }
     }
 
     private fun setParam(key: String, param: DsParam, value: Boolean) {
         val profile = getProfile()
         profilePrefs(profile).edit().putBoolean(key, value).apply()
-        withEffect(Unit) { it.setDapParameter(param, value, profile) }
+        whileEnabled("$param $profile") { it.setDapParameter(param, value, profile) }
     }
 
     /** The stored value, else the tuning's default for the profile and the current output. */
@@ -284,7 +302,7 @@ class DolbyController private constructor(context: Context) {
     fun setAudioOptimizer(on: Boolean) {
         val (port, _) = DolbyTuning.currentHeadphonePort(appContext) ?: return
         prefs.edit().putBoolean("$KEY_OPTIMIZER$port", on).apply()
-        withEffect(Unit) { applyOptimizer(it) }
+        whileEnabled("optimizer") { applyOptimizer(it) }
     }
 
     /** The earbud tuning chosen for the Bluetooth headphones media plays to, or null (default). */
@@ -300,7 +318,7 @@ class DolbyController private constructor(context: Context) {
         prefs.edit().apply {
             if (id == null) remove("$KEY_EARBUD$address") else putString("$KEY_EARBUD$address", id)
         }.apply()
-        withEffect(Unit) { applyOptimizer(it) }
+        whileEnabled("optimizer") { applyOptimizer(it) }
     }
 
     /** Selects the tuning for the current headphones; [restore] runs it on each output change. */
@@ -446,19 +464,19 @@ class DolbyController private constructor(context: Context) {
 
     fun resetProfile() {
         val profile = getProfile()
-        withEffect(Unit) { it.resetProfileSpecificSettings(profile) }
         appContext.deleteSharedPreferences("$PREFS_PROFILE$profile")
+        onEngine("reset $profile") { it.resetProfileSpecificSettings(profile) }
     }
 
     /** Takes every profile back to its tuning defaults; the selected one stays selected. */
     fun resetAllProfiles() {
         val profiles = DolbyTuning.profiles(appContext).map { it.first }
-        withEffect(Unit) { e ->
+        for (profile in profiles) appContext.deleteSharedPreferences("$PREFS_PROFILE$profile")
+        onEngine("reset all") { e ->
             for (profile in profiles) {
                 push("reset of profile $profile") { e.resetProfileSpecificSettings(profile) }
             }
         }
-        for (profile in profiles) appContext.deleteSharedPreferences("$PREFS_PROFILE$profile")
     }
 
     /** Turns Dolby off without creating the effect, so other modes never load the engine. */
@@ -495,7 +513,7 @@ class DolbyController private constructor(context: Context) {
 
         private const val PREFS = "dolby"
         private const val PREFS_PROFILE = "dolby_profile_"
-        private const val KEY_ENABLED = "enabled"
+        const val KEY_ENABLED = "enabled"
         private const val KEY_PROFILE = "profile"
         private const val KEY_IEQ = "ieq"
         private const val KEY_HP_VIRT = "hp_virtualizer"

@@ -149,4 +149,5 @@
     <string name="dolby_preset_vocal">Voce in risalto</string>
     <string name="dolby_reset_all_title">Ripristina tutti i profili</string>
     <string name="dolby_reset_all_confirm">Tutti i profili torneranno ai valori predefiniti di fabbrica.</string>
+    <string name="dolby_stopped_after_crashes">Dolby Atmos disattivato: il servizio audio continuava a riavviarsi</string>
 </resources>

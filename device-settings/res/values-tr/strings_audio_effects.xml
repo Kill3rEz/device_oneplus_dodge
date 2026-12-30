@@ -58,4 +58,5 @@
     <string name="dolby_preset_vocal">Vokal Güçlendirme</string>
     <string name="dolby_reset_all_title">Tüm profilleri sıfırla</string>
     <string name="dolby_reset_all_confirm">Bu işlem tüm profilleri fabrika ayarlarına sıfırlar.</string>
+    <string name="dolby_stopped_after_crashes">Dolby Atmos kapatıldı: ses hizmeti sürekli yeniden başlıyordu</string>
 </resources>

@@ -84,6 +84,7 @@ class DeviceMemory(context: Context) {
         val editor = devicePrefs(deviceKey).edit().clear()
         editor.putInt(KEY_VERSION, SNAPSHOT_VERSION)
         copy(dolby.mainPrefs(), editor, prefix = "main.")
+        editor.remove(DOLBY_ENABLED)
         copy(dolby.profilePrefsFor(profile), editor, prefix = "profile.")
         editor.apply()
         Log.d(TAG, "Snapshot saved for device=$deviceKey profile=$profile")
@@ -98,7 +99,8 @@ class DeviceMemory(context: Context) {
         val dolby = DolbyController.get(appContext)
         val main = dolby.mainPrefs().edit()
         val all = stored.all
-        all.filterKeys { it.startsWith("main.") }.forEach { (k, v) -> put(main, k.removePrefix("main."), v) }
+        all.filterKeys { it.startsWith("main.") && it != DOLBY_ENABLED }
+            .forEach { (k, v) -> put(main, k.removePrefix("main."), v) }
         main.commit()
         val profileEditor = dolby.profilePrefsFor(dolby.getSelectedProfile()).edit().clear()
         all.filterKeys { it.startsWith("profile.") }
@@ -135,5 +137,7 @@ class DeviceMemory(context: Context) {
         private const val KEY_ENABLED = "device_state_memory_enabled"
         private const val KEY_VERSION = "snapshot_version"
         private const val SNAPSHOT_VERSION = 1
+        /** On or off belongs to the selected audio effect, not to the device. */
+        private const val DOLBY_ENABLED = "main.${DolbyController.KEY_ENABLED}"
     }
 }

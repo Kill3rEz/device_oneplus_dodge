@@ -57,4 +57,5 @@
     <string name="dolby_preset_vocal">Peningkat Vokal</string>
     <string name="dolby_reset_all_title">Atur ulang semua profil</string>
     <string name="dolby_reset_all_confirm">Semua profil akan dikembalikan ke setelan pabrik.</string>
+    <string name="dolby_stopped_after_crashes">Dolby Atmos dinonaktifkan: layanan audio terus dimulai ulang</string>
 </resources>

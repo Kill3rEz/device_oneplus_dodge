@@ -5,10 +5,13 @@
 
 package org.lineageos.device.settings.audio
 
+import android.app.Activity
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
@@ -18,13 +21,17 @@ import android.media.Spatializer
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.IBinder
+import android.os.Looper
 import android.os.RemoteException
+import android.os.SystemClock
 import android.os.UserHandle
 import android.provider.Settings
 import android.util.Log
+import android.widget.Toast
 import com.oplus.audio.effectcenter.IOplusEffectService
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import org.lineageos.device.settings.R
 
 /** Runs one sound enhancement at a time: O-Reality or Dolby Atmos. */
 object AudioEffects {
@@ -47,9 +54,18 @@ object AudioEffects {
     private const val RETRY_DELAY_MS = 3000L
     private const val MAX_RETRIES = 10
     private var retries = 0
+    /** Dolby runs inside the audio service: this many restarts in the window turn it off. */
+    private const val MAX_AUDIO_RESTARTS = 3
+    private const val AUDIO_RESTART_WINDOW_MS = 60_000L
+    private val audioRestarts = ArrayDeque<Long>()
 
     const val OREALITY_PACKAGE = "com.oplus.audio.effectcenter"
     const val OREALITY_ACTION = "com.oplus.audioxeffect.controlservice.START"
+    /** AudioEffectCenter's test switch: after TURN_OFF it never enables AudioX until TURN_ON. */
+    private const val OREALITY_TURN_ON = "com.oplus.audioeffect.action.TURN_ON"
+    private const val OREALITY_TURN_OFF = "com.oplus.audioeffect.action.TURN_OFF"
+    /** AudioEffectCenter handles a switch 20 ms later and drops it when another one follows. */
+    private const val OREALITY_SETTLE_MS = 150L
 
     private val thread = HandlerThread(TAG).apply { start() }
     private val handler = Handler(thread.looper)
@@ -100,6 +116,13 @@ object AudioEffects {
     fun getMode(context: Context): Int =
         usable(context, prefs(context).getInt(KEY_MODE, MODE_OFF))
 
+    /** Calls [listener] on the main thread when the mode changes, until [unwatchMode]. */
+    fun watchMode(context: Context, listener: SharedPreferences.OnSharedPreferenceChangeListener) =
+        prefs(context).registerOnSharedPreferenceChangeListener(listener)
+
+    fun unwatchMode(context: Context, listener: SharedPreferences.OnSharedPreferenceChangeListener) =
+        prefs(context).unregisterOnSharedPreferenceChangeListener(listener)
+
     fun setMode(context: Context, mode: Int) {
         if (mode !in MODE_OFF..MODE_DOLBY || usable(context, mode) != mode) return
         val p = prefs(context)
@@ -135,7 +158,7 @@ object AudioEffects {
     fun <T> withOrealityBlocking(context: Context, block: (IOplusEffectService) -> T): T? {
         val done = CountDownLatch(1)
         var result: T? = null
-        withOreality(context.applicationContext) { service ->
+        withOreality(context.applicationContext) { service, release ->
             try {
                 if (service != null) result = block(service)
             } catch (e: RemoteException) {
@@ -143,6 +166,7 @@ object AudioEffects {
             } catch (e: RuntimeException) {
                 Log.e(TAG, "AudioEffectCenter call failed", e)
             } finally {
+                release()
                 done.countDown()
             }
         }
@@ -163,16 +187,16 @@ object AudioEffects {
             when (getMode(app)) {
                 MODE_DOLBY -> {
                     DolbyController.get(app).setEnabled(true)
-                    setOrealityEnabled(app, false, force = true)
+                    turnOrealityOff(app)
                     retryIfUnavailable(app)
                 }
                 MODE_OREALITY -> {
                     DolbyController.get(app).disable()
-                    setOrealityEnabled(app, true)
+                    turnOrealityOn(app)
                 }
                 else -> {
                     DolbyController.get(app).disable()
-                    setOrealityEnabled(app, false, force = true)
+                    turnOrealityOff(app)
                 }
             }
         }
@@ -199,18 +223,18 @@ object AudioEffects {
         updateCommunicationBypass(app)
         am.setAudioServerStateCallback({ handler.post(it) }, object : AudioManager.AudioServerStateCallback() {
             override fun onAudioServerUp() {
-                scheduleReapply(deviceChanged = true)
+                if (!stopDolbyIfCrashing(app)) scheduleReapply(deviceChanged = true)
             }
         })
-        // Switching spatial audio rebuilds the media output, and AudioX comes back on with it.
+        // Switching spatial audio rebuilds the media output.
         am.spatializer.addOnSpatializerStateChangedListener({ handler.post(it) },
             object : Spatializer.OnSpatializerStateChangedListener {
                 override fun onSpatializerEnabledChanged(spat: Spatializer, enabled: Boolean) {
-                    scheduleReapply(outputRebuilt = true)
+                    scheduleReapply()
                 }
 
                 override fun onSpatializerAvailableChanged(spat: Spatializer, available: Boolean) {
-                    scheduleReapply(outputRebuilt = true)
+                    scheduleReapply()
                 }
             })
         am.registerAudioDeviceCallback(object : AudioDeviceCallback() {
@@ -225,7 +249,6 @@ object AudioEffects {
     }
 
     private var pendingDeviceChange = false
-    private var pendingOutputRebuilt = false
 
     /** Bypass Dolby during calls and VoIP, so the speaker is not left quieter afterwards. */
     fun isCallBypassEnabled(context: Context) = prefs(context).getBoolean(KEY_CALL_BYPASS, true)
@@ -280,14 +303,33 @@ object AudioEffects {
             return
         }
         handler.postDelayed({
-            DolbyController.get(app).reapply()
+            if (getMode(app) == MODE_DOLBY) DolbyController.get(app).reapply()
             retryIfUnavailable(app)
         }, RETRY_DELAY_MS)
     }
 
-    private fun scheduleReapply(deviceChanged: Boolean = false, outputRebuilt: Boolean = false) {
+    /**
+     * Reloading a DAP that crashes the audio service would leave the phone without sound for good.
+     * Returns true when Dolby was turned off for that.
+     */
+    private fun stopDolbyIfCrashing(app: Context): Boolean {
+        val now = SystemClock.elapsedRealtime()
+        audioRestarts.addLast(now)
+        while (now - audioRestarts.first() > AUDIO_RESTART_WINDOW_MS) audioRestarts.removeFirst()
+        if (audioRestarts.size < MAX_AUDIO_RESTARTS || getMode(app) != MODE_DOLBY) return false
+        Log.e(TAG, "Audio service restarted ${audioRestarts.size} times in a row, turning Dolby off")
+        audioRestarts.clear()
+        // The quick settings tile turns the last effect back on.
+        prefs(app).edit().putInt(KEY_LAST_EFFECT, MODE_DOLBY).apply()
+        setMode(app, MODE_OFF)
+        Handler(Looper.getMainLooper()).post {
+            Toast.makeText(app, R.string.dolby_stopped_after_crashes, Toast.LENGTH_LONG).show()
+        }
+        return true
+    }
+
+    private fun scheduleReapply(deviceChanged: Boolean = false) {
         if (deviceChanged) pendingDeviceChange = true
-        if (deviceChanged || outputRebuilt) pendingOutputRebuilt = true
         handler.removeCallbacks(reapply)
         handler.postDelayed(reapply, REAPPLY_DELAY_MS)
     }
@@ -295,12 +337,9 @@ object AudioEffects {
     private fun reapplyNow() {
         val app = appContext ?: return
         val deviceChanged = pendingDeviceChange
-        val outputRebuilt = pendingOutputRebuilt
         pendingDeviceChange = false
-        pendingOutputRebuilt = false
         if (DolbyController.get(app).communicationBypass) {
             if (deviceChanged) pendingDeviceChange = true
-            if (outputRebuilt) pendingOutputRebuilt = true
             return
         }
         if (deviceChanged) deviceMemory(app).onOutputChanged()
@@ -309,9 +348,10 @@ object AudioEffects {
         when (getMode(app)) {
             MODE_DOLBY -> {
                 DolbyController.get(app).reapply()
-                setOrealityEnabled(app, false, force = outputRebuilt)
+                turnOrealityOff(app)
             }
-            MODE_OFF -> setOrealityEnabled(app, false, force = outputRebuilt)
+            MODE_OREALITY -> if (deviceChanged) refreshOreality(app)
+            MODE_OFF -> turnOrealityOff(app)
         }
     }
 
@@ -320,25 +360,10 @@ object AudioEffects {
             setMode(app, MODE_DOLBY)
             return
         }
-        // Never written means AudioEffectCenter's own default, which is on, not a user choice
-        if (Settings.System.getString(app.contentResolver, OREALITY_SETTING) == null) {
-            setMode(app, MODE_OFF)
-            return
-        }
-        withOreality(app) { service ->
-            val enabled = service?.let {
-                try {
-                    it.enabled
-                } catch (e: RemoteException) {
-                    false
-                } catch (e: RuntimeException) {
-                    false
-                }
-            } ?: false
-            prefs(app).edit()
-                .putInt(KEY_MODE, if (enabled) MODE_OREALITY else MODE_OFF)
-                .apply()
-        }
+        // Never written means AudioEffectCenter's own default, which is on, not a user choice.
+        // Its service is no help here: on the speaker it always reports the effect as on.
+        val enabled = Settings.System.getInt(app.contentResolver, OREALITY_SETTING, 0) != 0
+        setMode(app, usable(app, if (enabled) MODE_OREALITY else MODE_OFF))
     }
 
     /**
@@ -349,29 +374,77 @@ object AudioEffects {
         Settings.Secure.getString(app.contentResolver, Settings.Secure.QS_TILES)
             ?.contains("(org.lunaris.dolby/") == true
 
-    /** With [force], toggle a stale off on and off so AudioEffectCenter really disables AudioX. */
-    private fun setOrealityEnabled(app: Context, enabled: Boolean, force: Boolean = false) {
-        withOreality(app) { service ->
-            try {
-                if (service == null) return@withOreality
-                if (service.enabled != enabled) {
-                    service.setEnabled(enabled)
-                } else if (force && !enabled) {
-                    service.setEnabled(true)
-                    service.setEnabled(false)
-                }
-            } catch (e: RemoteException) {
-                Log.e(TAG, "AudioEffectCenter call failed", e)
-            } catch (e: RuntimeException) {
-                Log.e(TAG, "AudioEffectCenter call failed", e)
+    /**
+     * On the speaker AudioEffectCenter enables AudioX with every playback, even when it is off and
+     * reports so. Its own switch only covers headphones, so hold AudioX off with the test switch
+     * too. Sent again with each playback, because a restarted AudioEffectCenter forgets it.
+     */
+    private fun turnOrealityOff(app: Context) {
+        withOreality(app) { service, release ->
+            if (service != null && getMode(app) != MODE_OREALITY) {
+                switchOreality(service, false)
+                app.sendBroadcastAsUser(orealityIntent(OREALITY_TURN_OFF), UserHandle.SYSTEM)
             }
+            release()
         }
     }
 
-    /** Binds AudioEffectCenter for one call; [block] gets null when it cannot be reached. */
-    private fun withOreality(app: Context, block: (IOplusEffectService?) -> Unit) {
+    /**
+     * Lifts the test switch, then turns the effect off and on: AudioEffectCenter skips a request
+     * for the state it believes it is in, and held off it can believe AudioX is on.
+     */
+    private fun turnOrealityOn(app: Context) {
+        withOreality(app) { service, release ->
+            if (service == null || getMode(app) != MODE_OREALITY) {
+                release()
+                return@withOreality
+            }
+            val lifted = object : BroadcastReceiver() {
+                override fun onReceive(context: Context, intent: Intent) {
+                    if (getMode(app) == MODE_OREALITY) switchOreality(service, false)
+                    handler.postDelayed({
+                        if (getMode(app) == MODE_OREALITY) switchOreality(service, true)
+                        release()
+                    }, OREALITY_SETTLE_MS)
+                }
+            }
+            app.sendOrderedBroadcastAsUser(orealityIntent(OREALITY_TURN_ON), UserHandle.SYSTEM,
+                null, lifted, handler, Activity.RESULT_OK, null, null)
+        }
+    }
+
+    /** Turns the effect on for a new output, where AudioEffectCenter can start with it off. */
+    private fun refreshOreality(app: Context) {
+        withOreality(app) { service, release ->
+            if (service != null && getMode(app) == MODE_OREALITY) switchOreality(service, true)
+            release()
+        }
+    }
+
+    private fun orealityIntent(action: String) = Intent(action)
+        .setPackage(OREALITY_PACKAGE)
+        .addFlags(Intent.FLAG_RECEIVER_FOREGROUND or Intent.FLAG_RECEIVER_REGISTERED_ONLY)
+
+    private fun switchOreality(service: IOplusEffectService, enabled: Boolean) {
+        try {
+            service.setEnabled(enabled)
+        } catch (e: RemoteException) {
+            Log.e(TAG, "AudioEffectCenter call failed", e)
+        } catch (e: RuntimeException) {
+            Log.e(TAG, "AudioEffectCenter call failed", e)
+        }
+    }
+
+    /**
+     * Binds AudioEffectCenter for [block], which gets null when it cannot be reached and runs the
+     * second argument once it is done with the service.
+     */
+    private fun withOreality(
+        app: Context,
+        block: (service: IOplusEffectService?, release: () -> Unit) -> Unit,
+    ) {
         if (!isOrealityAvailable(app)) {
-            block(null)
+            block(null) {}
             return
         }
         val connection = object : ServiceConnection {
@@ -391,11 +464,12 @@ object AudioEffects {
                 handler.post {
                     if (finished) return@post
                     finished = true
-                    block(service)
-                    try {
-                        app.unbindService(this)
-                    } catch (e: IllegalArgumentException) {
-                        // already unbound
+                    block(service) {
+                        try {
+                            app.unbindService(this)
+                        } catch (e: IllegalArgumentException) {
+                            // already unbound
+                        }
                     }
                 }
             }
@@ -413,7 +487,7 @@ object AudioEffects {
             } catch (e: IllegalArgumentException) {
                 // never bound
             }
-            block(null)
+            block(null) {}
         }
     }
 }

@@ -7,6 +7,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
+import android.content.SharedPreferences
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.os.IBinder
@@ -60,6 +61,14 @@ fun AudioEffectsScreen(
     OnResume {
         orealityAvailable = AudioEffects.isOrealityAvailable(context)
         mode = AudioEffects.getMode(context)
+    }
+    // The tile changes the mode too, and Dolby turns itself off when it keeps crashing.
+    DisposableEffect(Unit) {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+            mode = AudioEffects.getMode(context)
+        }
+        AudioEffects.watchMode(context, listener)
+        onDispose { AudioEffects.unwatchMode(context, listener) }
     }
     val modeTiles = listOfNotNull(
         Tile(AudioEffects.MODE_OFF, stringResource(R.string.audio_effects_mode_off),

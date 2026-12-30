@@ -58,4 +58,5 @@
     <string name="dolby_preset_vocal">Wzmocnienie wokalu</string>
     <string name="dolby_reset_all_title">Resetuj wszystkie profile</string>
     <string name="dolby_reset_all_confirm">Spowoduje to przywrócenie wszystkich profili do ustawień fabrycznych.</string>
+    <string name="dolby_stopped_after_crashes">Dolby Atmos wyłączono: usługa dźwięku ciągle się restartowała</string>
 </resources>

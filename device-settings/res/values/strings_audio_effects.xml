@@ -100,6 +100,7 @@
     <string name="dolby_reset_summary">Go back to this profile\'s Dolby defaults</string>
     <string name="dolby_reset_all_title">Reset all profiles</string>
     <string name="dolby_reset_all_confirm">This will reset all profiles to factory defaults.</string>
+    <string name="dolby_stopped_after_crashes">Dolby Atmos turned off: the audio service kept restarting</string>
     <string name="dolby_preset_flat">Flat</string>
     <string name="dolby_preset_rock">Rock</string>
     <string name="dolby_preset_jazz">Jazz</string>

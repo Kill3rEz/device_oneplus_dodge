@@ -57,4 +57,5 @@
     <string name="dolby_preset_vocal">Reforço vocal</string>
     <string name="dolby_reset_all_title">Redefinir todos os perfis</string>
     <string name="dolby_reset_all_confirm">Isso redefinirá todos os perfis para os padrões de fábrica.</string>
+    <string name="dolby_stopped_after_crashes">Dolby Atmos desativado: o serviço de áudio reiniciava continuamente</string>
 </resources>

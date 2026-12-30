@@ -63,4 +63,5 @@
     <string name="dolby_preset_vocal">Фокус на вокале</string>
     <string name="dolby_reset_all_title">Сбросить все профили</string>
     <string name="dolby_reset_all_confirm">Все профили будут сброшены к заводским настройкам.</string>
+    <string name="dolby_stopped_after_crashes">Dolby Atmos отключён: аудиослужба постоянно перезапускалась</string>
 </resources>

@@ -34,4 +34,5 @@
     <string name="dolby_preset_vocal">Refuerzo vocal</string>
     <string name="dolby_reset_all_title">Restablecer todos los perfiles</string>
     <string name="dolby_reset_all_confirm">Esto restablecerá todos los perfiles a los valores de fábrica.</string>
+    <string name="dolby_stopped_after_crashes">Dolby Atmos desactivado: el servicio de audio se reiniciaba continuamente</string>
 </resources>

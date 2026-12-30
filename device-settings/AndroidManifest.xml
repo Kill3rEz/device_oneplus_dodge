@@ -42,6 +42,9 @@
     <protected-broadcast android:name="org.lineageos.device.settings.UPDATE_SLIDER_SETTINGS" />
     <protected-broadcast android:name="org.lineageos.device.settings.UPDATE_SLIDER_POSITION" />
     <protected-broadcast android:name="org.lineageos.device.settings.action.BOOST_CHARGING" />
+    <!-- AudioEffectCenter's own switch, sent by AudioEffects -->
+    <protected-broadcast android:name="com.oplus.audioeffect.action.TURN_ON" />
+    <protected-broadcast android:name="com.oplus.audioeffect.action.TURN_OFF" />
 
     <application
         android:name=".DeviceSettingsApplication"
