@@ -450,7 +450,7 @@
     <string name="kernel_gpu_bus_split">Bus split</string>
     <string name="kernel_gpu_bus_split_summary">Scale the memory bus separately from the GPU</string>
     <string name="kernel_apply_on_boot_title">Apply at boot</string>
-    <string name="kernel_apply_on_boot_summary">Keep these values after restarting</string>
+    <string name="kernel_apply_on_boot_summary">Keep these values after restarting. When off, the next restart clears them.</string>
     <string name="kernel_reset_title">Reset to defaults</string>
     <string name="kernel_reset_summary">Go back to stock frequencies, governors, cores and ZRAM</string>
     <string name="kernel_reset_confirm">Reset all CPU, GPU and ZRAM settings?</string>

@@ -354,7 +354,7 @@
     <string name="kernel_gpu_bus_split">Bus separato</string>
     <string name="kernel_gpu_bus_split_summary">Regola il bus della memoria separatamente dalla GPU</string>
     <string name="kernel_apply_on_boot_title">Applica all\'avvio</string>
-    <string name="kernel_apply_on_boot_summary">Mantieni questi valori dopo il riavvio</string>
+    <string name="kernel_apply_on_boot_summary">Mantieni questi valori dopo il riavvio. Se disattivato, il prossimo riavvio li cancella.</string>
     <string name="kernel_reset_title">Ripristina valori predefiniti</string>
     <string name="kernel_reset_summary">Torna a frequenze, governor, core e ZRAM originali</string>
     <string name="kernel_reset_confirm">Ripristinare tutte le impostazioni di CPU, GPU e ZRAM?</string>

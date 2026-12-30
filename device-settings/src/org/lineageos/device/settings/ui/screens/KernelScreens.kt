@@ -77,7 +77,6 @@ private data class CpuState(
     val zramSize: Long = 0L,
     val zramAlgorithm: String = "",
     val zramAlgorithms: List<String> = emptyList(),
-    val totalRam: Long = 0L,
 )
 
 private data class CoreState(val cpu: Int, val online: Boolean, val toggleable: Boolean,
@@ -154,22 +153,23 @@ fun CpuScreen(contentPadding: PaddingValues, onOpenCores: () -> Unit) {
         val usage = sample?.overallUsageSince(previous) ?: -1
         if (sample != null) previous = sample
         val clusters = KernelController.getClusters().mapIndexed { i, c ->
-            val freqs = KernelController.getCpuFrequencies(c.policy)
+            val online = KernelController.isClusterOnline(c)
+            val freqs = if (online) KernelController.getCpuFrequencies(c.policy) else emptyList()
             val min = if (freqs.isEmpty()) 0L
             else snapDown(freqs, KernelController.getCpuMinLimit(context, c).coerceIn(freqs.first(), freqs.last()))
             val max = if (freqs.isEmpty()) 0L
             else snapDown(freqs, KernelController.getCpuMaxLimit(context, c).coerceIn(freqs.first(), freqs.last()))
             ClusterState(
                 cluster = c,
-                online = c.cpus.any { KernelController.isCoreOnline(it) },
+                online = online,
                 currentKhz = KernelController.getClusterCurrentFreqKhz(c),
                 tempCelsius = KernelController.getClusterTempCelsius(i),
-                effectiveMaxKhz = KernelController.getCpuEffectiveMax(c),
+                effectiveMaxKhz = if (online) KernelController.getCpuEffectiveMax(c) else 0L,
                 freqs = freqs,
                 minKhz = minOf(min, max),
                 maxKhz = max,
-                governor = KernelController.getCpuGovernor(c.policy).orEmpty(),
-                governors = KernelController.getCpuGovernors(c.policy),
+                governor = if (online) KernelController.getCpuGovernor(c.policy).orEmpty() else "",
+                governors = if (online) KernelController.getCpuGovernors(c.policy) else emptyList(),
             )
         }
         CpuState(
@@ -182,7 +182,6 @@ fun CpuScreen(contentPadding: PaddingValues, onOpenCores: () -> Unit) {
             zramSize = KernelController.getZramDisksize(),
             zramAlgorithm = KernelController.getZramAlgorithm().orEmpty(),
             zramAlgorithms = KernelController.getZramAlgorithms(),
-            totalRam = KernelController.getTotalRam(),
         )
     }
 
@@ -325,11 +324,8 @@ fun CpuScreen(contentPadding: PaddingValues, onOpenCores: () -> Unit) {
         }
 
         if (state.zramSupported) {
-            val saved = run {
-                val pct = KernelController.getSavedZramPercent()
-                val i = if (pct >= 0) KernelController.ZRAM_STEPS.indexOf(pct) else -1
-                if (i >= 0) i else KernelController.zramStepForSize(state.zramSize, state.totalRam)
-            }
+            // -1 selects no tile: the vendor size is not one of the steps.
+            val saved = KernelController.ZRAM_STEPS.indexOf(KernelController.getSavedZramPercent())
             val step = if (zramStep >= 0) zramStep else saved
             val algo = zramAlgo ?: state.zramAlgorithm
             val pending = (zramStep >= 0 && zramStep != saved) ||
@@ -376,12 +372,16 @@ fun CpuScreen(contentPadding: PaddingValues, onOpenCores: () -> Unit) {
                         ),
                         enabled = pending && !zramBusy,
                         onClick = {
-                            val pct = KernelController.ZRAM_STEPS[step]
+                            val pct = if (step >= 0) KernelController.ZRAM_STEPS[step] else -1
                             zramBusy = true
                             scope.launch {
-                                withContext(Dispatchers.IO) { KernelController.commitZram(pct, algo) }
-                                // init rebuilds zram0 in the background; give it time to land.
-                                delay(4000)
+                                val done = withContext(Dispatchers.IO) {
+                                    KernelController.rebuildZram(pct, algo)
+                                }
+                                if (!done) {
+                                    Toast.makeText(context, R.string.kernel_write_failed,
+                                        Toast.LENGTH_SHORT).show()
+                                }
                                 zramBusy = false
                                 zramStep = -1
                                 zramAlgo = null

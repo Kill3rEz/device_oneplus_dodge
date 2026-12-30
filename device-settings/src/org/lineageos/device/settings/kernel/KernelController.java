@@ -80,6 +80,9 @@ public final class KernelController {
     public static final String PROP_ZRAM_SIZE = "persist.sys.device_settings.zram_size";
     public static final String PROP_ZRAM_ALGO = "persist.sys.device_settings.zram_algo";
     public static final String PROP_ZRAM_APPLY = "sys.device_settings.zram_apply";
+    private static final String PROP_ZRAM_SERVICE = "init.svc.kernel_manager_zram";
+    private static final long ZRAM_START_MS = 2_000;
+    private static final long ZRAM_TIMEOUT_MS = 60_000;
     /** Set by init.device.settings.rc once the QTI post-boot script is done. */
     private static final String PROP_POST_BOOT_DONE = "sys.device_settings.post_boot_done";
     /** The script that sets up zram, swappiness and read-ahead runs in parallel with it. */
@@ -161,14 +164,16 @@ public final class KernelController {
         List<Cluster> clusters = new ArrayList<>();
         for (int i = 0; i < policies.size(); i++) {
             int policy = policies.get(i);
-            int[] cpus = parseCpuList(read(policyNode(policy, "related_cpus")));
-            if (cpus.length == 0) {
-                // Every attribute of a policy whose cores are all offline reads
-                // EBUSY. Policies are named after their first cpu and clusters
-                // are contiguous, so the policy spans up to the next one.
-                int next = i + 1 < policies.size() ? policies.get(i + 1)
-                        : lastPossibleCpu() + 1;
-                cpus = cpuSpan(policy, next);
+            // Policies are named after their first cpu and clusters are
+            // contiguous, so the policy spans up to the next one. That is all
+            // there is to go by when its cores are offline: every attribute
+            // then reads EBUSY, and the failed reads flood the log.
+            int next = i + 1 < policies.size() ? policies.get(i + 1)
+                    : lastPossibleCpu() + 1;
+            int[] cpus = cpuSpan(policy, next);
+            if (isAnyCoreOnline(cpus)) {
+                int[] related = parseCpuList(read(policyNode(policy, "related_cpus")));
+                if (related.length > 0) cpus = related;
             }
             clusters.add(new Cluster(policy, cpus,
                     clusterKind(i, policies.size()), cpuRange(cpus)));
@@ -304,6 +309,18 @@ public final class KernelController {
         return "1".equals(read(coreNode(cpu)));
     }
 
+    /** Whether the attributes of this cluster can be read; with every core offline they cannot. */
+    public static boolean isClusterOnline(Cluster c) {
+        return isAnyCoreOnline(c.cpus);
+    }
+
+    private static boolean isAnyCoreOnline(int[] cpus) {
+        for (int cpu : cpus) {
+            if (isCoreOnline(cpu)) return true;
+        }
+        return false;
+    }
+
     private static int getOnlineCoreCount() {
         int online = 0;
         for (int cpu = 0; cpu < getCpuCount(); cpu++) {
@@ -332,6 +349,7 @@ public final class KernelController {
             long khz = getCoreCurrentFreqKhz(cpu);
             if (khz > 0) return khz;
         }
+        if (!isClusterOnline(c)) return -1;
         return parseLong(read(policyNode(c.policy, "scaling_cur_freq")), -1);
     }
 
@@ -644,24 +662,9 @@ public final class KernelController {
      * Bytes the script will write for a slider step. Mirrors
      * init.kernel_manager.zram.sh: percent of MemTotal, rounded down to MiB.
      */
-    public static long zramBytesForPercent(long totalRam, int percent) {
+    private static long zramBytesForPercent(long totalRam, int percent) {
         long mib = (totalRam / (1024L * 1024L)) * percent / 100;
         return mib * 1024L * 1024L;
-    }
-
-    /** Slider index nearest to the current disksize. */
-    public static int zramStepForSize(long disksize, long totalRam) {
-        if (disksize <= 0 || totalRam <= 0) return 0;
-        int best = 0;
-        long bestDiff = Long.MAX_VALUE;
-        for (int i = 0; i < ZRAM_STEPS.length; i++) {
-            long diff = Math.abs(zramBytesForPercent(totalRam, ZRAM_STEPS[i]) - disksize);
-            if (diff < bestDiff) {
-                bestDiff = diff;
-                best = i;
-            }
-        }
-        return best;
     }
 
     /** Percent the user chose, or -1 when it was never set (vendor default). */
@@ -678,13 +681,27 @@ public final class KernelController {
     }
 
     /**
-     * Stores the config and asks init to rebuild zram0. Runs asynchronously;
-     * callers poll {@link #getZramDisksize()} / {@link #getZramAlgorithm()}.
+     * Stores the config, has init rebuild zram0 and waits for it: pulling the
+     * swapped pages back into RAM can take a while.
+     *
+     * @param percent one of {@link #ZRAM_STEPS}, or -1 to keep the vendor size
+     * @return false if zram0 does not have the requested config afterwards
      */
-    public static void commitZram(int percent, String algorithm) {
-        SystemProperties.set(PROP_ZRAM_SIZE, Integer.toString(percent));
-        SystemProperties.set(PROP_ZRAM_ALGO, algorithm == null ? "" : algorithm);
+    public static boolean rebuildZram(int percent, String algorithm) {
+        SystemProperties.set(PROP_ZRAM_SIZE, percent < 0 ? "" : Integer.toString(percent));
+        SystemProperties.set(PROP_ZRAM_ALGO, algorithm);
         triggerZramApply();
+        long start = SystemClock.elapsedRealtime();
+        long elapsed;
+        do {
+            SystemClock.sleep(250);
+            elapsed = SystemClock.elapsedRealtime() - start;
+            // The service needs a moment to start, so "not running" says nothing at first.
+        } while (elapsed < ZRAM_START_MS || (elapsed < ZRAM_TIMEOUT_MS
+                && "running".equals(SystemProperties.get(PROP_ZRAM_SERVICE))));
+        return (algorithm.isEmpty() || algorithm.equals(getZramAlgorithm()))
+                && (percent < 0
+                        || getZramDisksize() == zramBytesForPercent(getTotalRam(), percent));
     }
 
     private static void triggerZramApply() {
