@@ -12,6 +12,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.BatteryManager;
+import android.os.SystemProperties;
 import android.os.UserHandle;
 import android.provider.Settings;
 import android.text.TextUtils;
@@ -38,6 +39,14 @@ public class BypassChargingController {
     private static final int FRAMEWORK_LEVEL_MAX = 95;
     private static final int FRAMEWORK_LEVEL_DEFAULT = 80;
     static final String KEY_FRAMEWORK_STATE = "rr_bypass_charge_state";
+    // The charging control of the framework (Settings > Battery) writes to the same node. It
+    // leaves charging off while this property is set.
+    private static final String PROP_BYPASS_HELD = "sys.bypass_charging.active";
+    static final String KEY_CHARGING_CONTROL = "charging_control_enabled";
+    static final String KEY_CHARGING_CONTROL_MODE = "charging_control_mode";
+    static final String KEY_CHARGING_CONTROL_LIMIT = "charging_control_charging_limit";
+    private static final int CHARGING_CONTROL_MODE_LIMIT = 3;
+    private static final int CHARGING_CONTROL_LIMIT_DEFAULT = 80;
 
     private int mBatteryLevel;
     private final Context mContext;
@@ -158,21 +167,71 @@ public class BypassChargingController {
                 && getCurrentBatteryLevel() >= getBypassChargingTarget());
     }
 
+    private static boolean isBypassHeld() {
+        return SystemProperties.getBoolean(PROP_BYPASS_HELD, false);
+    }
+
+    private static void setBypassHeld(boolean held) {
+        try {
+            SystemProperties.set(PROP_BYPASS_HELD, held ? "1" : "0");
+        } catch (RuntimeException e) {
+            Log.e(TAG, "Failed to tell the charging control about bypass", e);
+        }
+    }
+
+    private int chargingControlInt(String key, int def) {
+        return Settings.System.getIntForUser(mContext.getContentResolver(), key, def,
+                UserHandle.USER_SYSTEM);
+    }
+
+    private boolean isChargingControlEnabled() {
+        return chargingControlInt(KEY_CHARGING_CONTROL, 0) != 0;
+    }
+
+    private boolean isChargingLimitSet() {
+        return isChargingControlEnabled()
+                && chargingControlInt(KEY_CHARGING_CONTROL_MODE, 0) == CHARGING_CONTROL_MODE_LIMIT;
+    }
+
+    /**
+     * With a charging limit set, the global bypass starts at that limit. The charging control
+     * already runs the phone on the charger from there, on the same node, so this only gives
+     * the node back to it and keeps track of the state.
+     *
+     * @return false if there is no limit to follow and bypass is up to this class
+     */
+    private boolean followChargingLimit() {
+        if (isFrameworkManaged() || getLocalStatus() == Constants.BYPASS_OFF
+                || !isChargingLimitSet()) {
+            return false;
+        }
+        if (isBypassHeld()) {
+            disableHardwareBypass();
+        }
+        saveBypassChargingStatus(isRunningOnCharger()
+                ? Constants.BYPASS_ON : Constants.BYPASS_WAITING);
+        return true;
+    }
+
     private boolean enableHardwareBypass() {
         if (isFrameworkManaged()) {
             return requestFrameworkBypass(true);
         }
+        // Before the write, or the charging control could undo it right away
+        setBypassHeld(true);
         try {
             FileUtils.writeLine(Constants.NODE_BYPASS_CHARGING, BYPASS_ENABLED);
             String verify = FileUtils.readLine(Constants.NODE_BYPASS_CHARGING);
             if (!BYPASS_ENABLED.equals(verify)) {
                 Log.e(TAG, "Hardware bypass enable verification failed");
+                setBypassHeld(false);
                 return false;
             }
             if (Constants.DEBUG) Log.i(TAG, "Hardware bypass enabled");
             return true;
         } catch (Exception e) {
             Log.e(TAG, "Failed to enable hardware bypass", e);
+            setBypassHeld(false);
             return false;
         }
     }
@@ -180,6 +239,12 @@ public class BypassChargingController {
     private boolean disableHardwareBypass() {
         if (isFrameworkManaged()) {
             return requestFrameworkBypass(false);
+        }
+        final boolean held = isBypassHeld();
+        setBypassHeld(false);
+        if (!held && isChargingControlEnabled()) {
+            // Not ours to turn on: the charging control may be holding the battery at its limit
+            return true;
         }
         try {
             FileUtils.writeLine(Constants.NODE_BYPASS_CHARGING, BYPASS_DISABLED);
@@ -204,6 +269,12 @@ public class BypassChargingController {
                     && Settings.Global.getInt(mContext.getContentResolver(),
                             KEY_FRAMEWORK_STATE, 0) != 0;
         }
+        // Charging is also off at the charging limit without anyone asking for bypass
+        return (isBypassHeld() || (getLocalStatus() != Constants.BYPASS_OFF
+                && isChargingLimitSet())) && isRunningOnCharger();
+    }
+
+    private boolean isRunningOnCharger() {
         return isPlugged()
                 && BYPASS_ENABLED.equals(FileUtils.readLine(Constants.NODE_BYPASS_CHARGING));
     }
@@ -231,6 +302,11 @@ public class BypassChargingController {
             if (isFrameworkManaged()) {
                 adoptLocalState();
                 syncAppRequest();
+                notifyStateChanged();
+                return;
+            }
+
+            if (followChargingLimit()) {
                 notifyStateChanged();
                 return;
             }
@@ -299,6 +375,13 @@ public class BypassChargingController {
             }
 
             mActiveApp = null;
+            if (isChargingLimitSet()) {
+                saveBypassChargingStatus(Constants.BYPASS_WAITING);
+                followChargingLimit();
+                if (Constants.DEBUG) Log.i(TAG, "Global enabled, following the charging limit");
+                notifyStateChanged();
+                return true;
+            }
             int target = getBypassChargingTarget();
 
             if (current >= target) {
@@ -390,6 +473,11 @@ public class BypassChargingController {
 
             if (isFrameworkManaged()) {
                 syncAppRequest();
+                notifyStateChanged();
+                return;
+            }
+
+            if (followChargingLimit()) {
                 notifyStateChanged();
                 return;
             }
@@ -551,6 +639,14 @@ public class BypassChargingController {
                     frameworkInt(KEY_FRAMEWORK_LEVEL, FRAMEWORK_LEVEL_DEFAULT)));
         }
         return getLocalTarget();
+    }
+
+    /** The level the global bypass starts at. */
+    public int getGlobalBypassLevel() {
+        if (!isFrameworkManaged() && isChargingLimitSet()) {
+            return chargingControlInt(KEY_CHARGING_CONTROL_LIMIT, CHARGING_CONTROL_LIMIT_DEFAULT);
+        }
+        return getBypassChargingTarget();
     }
 
     public int getTargetMin() {

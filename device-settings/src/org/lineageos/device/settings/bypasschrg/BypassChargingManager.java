@@ -61,6 +61,7 @@ public class BypassChargingManager extends Service {
 
     private BroadcastReceiver mBatteryReceiver;
     private ContentObserver mFrameworkStateObserver;
+    private ContentObserver mChargingControlObserver;
 
     // ===== Lifecycle =====
 
@@ -94,6 +95,22 @@ public class BypassChargingManager extends Service {
         getContentResolver().registerContentObserver(
                 Settings.System.getUriFor(BypassChargingController.KEY_FRAMEWORK_LEVEL),
                 false, mFrameworkStateObserver, UserHandle.USER_ALL);
+        mChargingControlObserver = new ContentObserver(mHandler) {
+            @Override
+            public void onChange(boolean selfChange) {
+                if (sInstance == BypassChargingManager.this) {
+                    BypassChargingController.getInstance(BypassChargingManager.this)
+                            .reconcileHardwareState();
+                }
+            }
+        };
+        for (String key : new String[] {
+                BypassChargingController.KEY_CHARGING_CONTROL,
+                BypassChargingController.KEY_CHARGING_CONTROL_MODE,
+                BypassChargingController.KEY_CHARGING_CONTROL_LIMIT}) {
+            getContentResolver().registerContentObserver(Settings.System.getUriFor(key),
+                    false, mChargingControlObserver, UserHandle.USER_ALL);
+        }
         if (Constants.DEBUG) Log.i(TAG, "Created");
     }
 
@@ -101,6 +118,7 @@ public class BypassChargingManager extends Service {
     public void onDestroy() {
         super.onDestroy();
         getContentResolver().unregisterContentObserver(mFrameworkStateObserver);
+        getContentResolver().unregisterContentObserver(mChargingControlObserver);
         unregisterBatteryReceiver();
         stopAppMonitoring();
         mNotificationManager.cancel(NOTIFICATION_ID);

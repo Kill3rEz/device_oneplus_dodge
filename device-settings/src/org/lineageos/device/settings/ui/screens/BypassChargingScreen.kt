@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -16,9 +17,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.android.axion.compose.preferences.ClickablePreference
 import com.android.axion.compose.preferences.PreferenceGroup
 import com.android.axion.compose.preferences.SwitchPreference
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import org.lineageos.device.settings.Constants
 import org.lineageos.device.settings.R
 import org.lineageos.device.settings.bypasschrg.BypassChargingController
@@ -45,20 +51,36 @@ fun BypassChargingScreen(contentPadding: PaddingValues) {
     var enabled by remember {
         mutableStateOf(controller.bypassChargingStatus != Constants.BYPASS_OFF)
     }
-    var target by remember { mutableIntStateOf(controller.bypassChargingTarget) }
+    var waiting by remember { mutableStateOf(false) }
+    var level by remember { mutableIntStateOf(controller.globalBypassLevel) }
     var packages by remember { mutableStateOf(appList.appList.keys.toList()) }
     var showPicker by remember { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<String?>(null) }
+
+    fun refreshState() {
+        val status = controller.bypassChargingStatus
+        enabled = status != Constants.BYPASS_OFF
+        level = controller.globalBypassLevel
+        // Unplugged above that level it also waits, but only for the charger
+        waiting = status == Constants.BYPASS_WAITING && controller.currentBatteryLevel < level
+    }
 
     fun refreshPackages() {
         appList.refreshAppList()
         packages = appList.appList.keys.toList()
     }
 
-    OnResume {
-        refreshPackages()
-        enabled = controller.bypassChargingStatus != Constants.BYPASS_OFF
-        target = controller.bypassChargingTarget
+    OnResume { refreshPackages() }
+
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (isActive) {
+                // Also changes with the battery level, the tile and the notification
+                refreshState()
+                delay(2000)
+            }
+        }
     }
 
     val listedPackages = packages
@@ -68,17 +90,20 @@ fun BypassChargingScreen(contentPadding: PaddingValues) {
             item {
                 SwitchPreference(
                     title = stringResource(R.string.bypass_charging_title),
-                    summary = stringResource(
-                        if (supported) R.string.bypass_charging_summary
-                        else R.string.bypass_charging_unavailable,
-                    ),
+                    summary = when {
+                        !supported -> stringResource(R.string.bypass_charging_unavailable)
+                        waiting -> stringResource(
+                            R.string.bypass_charging_waiting_for_target, level,
+                        )
+                        else -> stringResource(R.string.bypass_charging_summary)
+                    },
                     checked = enabled,
                     enabled = supported,
                     customIcon = { PrefIcon(R.drawable.ic_bypass_charging) },
                     onCheckedChange = { enable ->
                         if (enable) controller.enableBypassCharging()
                         else controller.disableBypassCharging()
-                        enabled = controller.bypassChargingStatus != Constants.BYPASS_OFF
+                        refreshState()
                     },
                 )
             }
